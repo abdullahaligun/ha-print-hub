@@ -7,17 +7,23 @@ module has no hard dependency on aiohttp and can be tested with a fake session.
 from __future__ import annotations
 
 import asyncio
+from dataclasses import dataclass
 from typing import Any
 
 from .ipp import (
+    JOB_STATES,
     OP_GET_PRINTER_ATTRIBUTES,
+    TAG_JOB,
+    TAG_OPERATION,
     TAG_PRINTER,
     IppError,
     IppResponse,
     decode_response,
     encode_request,
+    first,
 )
 from .model import PRINTER_ATTRIBUTES, PrinterInfo, parse_printer
+from .printing import build_print_job
 
 try:  # present inside Home Assistant
     from aiohttp import ClientError as _ClientError
@@ -42,6 +48,20 @@ class PrintHubAuthError(PrintHubError):
 
 class PrintHubResponseError(PrintHubError):
     """The printer answered, but not with a usable IPP response."""
+
+    def __init__(self, message: str, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status  # IPP status code when the printer returned one
+
+
+@dataclass(frozen=True)
+class PrintJob:
+    """What the printer says about a job it accepted."""
+
+    job_id: int | None
+    state: str
+    reasons: tuple[str, ...]
+    message: str
 
 
 class PrintHubClient:
@@ -111,15 +131,51 @@ class PrintHubClient:
 
     async def request(self, operation: int, **kwargs: Any) -> IppResponse:
         """Send one IPP request and return the decoded response."""
-        body = encode_request(operation, self.printer_uri, request_id=self._next_id(), **kwargs)
+        return await self._send(encode_request(operation, self.printer_uri, request_id=self._next_id(), **kwargs))
+
+    async def _send(self, body: bytes) -> IppResponse:
         raw = await self._post(body)
         try:
             resp = decode_response(raw)
         except IppError as err:
             raise PrintHubResponseError(str(err)) from err
         if not resp.ok:
-            raise PrintHubResponseError(f"IPP status 0x{resp.status:04x}")
+            raise PrintHubResponseError(f"IPP status 0x{resp.status:04x}", status=resp.status)
         return resp
+
+    async def print_document(
+        self,
+        document: bytes,
+        document_format: str,
+        *,
+        job_name: str = "Print Hub",
+        copies: int = 1,
+        color_mode: str | None = None,
+        sides: str | None = None,
+        orientation: str | None = None,
+    ) -> PrintJob:
+        """Send a document to the printer as a Print-Job and return what it says about it."""
+        body = build_print_job(
+            self.printer_uri,
+            document,
+            document_format,
+            job_name=job_name,
+            copies=copies,
+            color_mode=color_mode,
+            sides=sides,
+            orientation=orientation,
+            request_id=self._next_id(),
+        )
+        resp = await self._send(body)
+        job = resp.group(TAG_JOB)
+        state = first(job, "job-state")
+        reasons = tuple(str(r) for r in job.get("job-state-reasons", []) if r not in (None, "", "none"))
+        return PrintJob(
+            job_id=first(job, "job-id"),
+            state=JOB_STATES.get(state, "unknown") if isinstance(state, int) else "unknown",
+            reasons=reasons,
+            message=str(first(resp.group(TAG_OPERATION), "status-message", "") or ""),
+        )
 
     async def get_printer(self) -> PrinterInfo:
         """Read the printer's state, ink levels and alerts."""

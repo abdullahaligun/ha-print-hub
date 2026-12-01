@@ -151,5 +151,60 @@ class ClientTests(unittest.TestCase):
             run(c.get_printer())
 
 
+def _job_response(status: int = 0, job_id: int = 42, state: int = 3, reasons: tuple[str, ...] = ("none",)) -> bytes:
+    out = bytearray(struct.pack(">BBHI", 2, 0, status, 1))
+    out.append(ipp.TAG_OPERATION)
+    out += _a(ipp.TAG_CHARSET, "attributes-charset", b"utf-8")
+    out += _a(ipp.TAG_LANGUAGE, "attributes-natural-language", b"en")
+    out += _a(0x41, "status-message", b"successful-ok")
+    out.append(ipp.TAG_JOB)
+    out += _a(ipp.TAG_INTEGER, "job-id", struct.pack(">i", job_id))
+    out += _a(ipp.TAG_ENUM, "job-state", struct.pack(">i", state))
+    for i, r in enumerate(reasons):
+        out += _a(ipp.TAG_KEYWORD, "job-state-reasons" if i == 0 else "", r.encode())
+    out.append(ipp.TAG_END)
+    return bytes(out)
+
+
+class PrintDocumentTests(unittest.TestCase):
+    DOC = b"\xff\xd8\xff\xe0JPEGDATA"
+
+    def test_success(self) -> None:
+        s = FakeSession(body=_job_response(job_id=7, state=5, reasons=("job-printing",)))
+        c = client.PrintHubClient(s, "p")
+        job = run(c.print_document(self.DOC, "image/jpeg", job_name="Letter", copies=2))
+        self.assertEqual((job.job_id, job.state, job.reasons), (7, "processing", ("job-printing",)))
+        self.assertEqual(job.message, "successful-ok")
+        sent = s.calls[0][1]["data"]
+        self.assertTrue(sent.endswith(self.DOC))
+        decoded = ipp.decode_response(sent)
+        self.assertEqual(decoded.status, ipp.OP_PRINT_JOB)
+        self.assertEqual(ipp.first(decoded.group(ipp.TAG_JOB), "copies"), 2)
+        self.assertEqual(ipp.first(decoded.group(ipp.TAG_OPERATION), "job-name"), "Letter")
+
+    def test_none_reason_is_dropped(self) -> None:
+        job = run(client.PrintHubClient(FakeSession(body=_job_response()), "p").print_document(self.DOC, "image/jpeg"))
+        self.assertEqual(job.reasons, ())
+        self.assertEqual(job.state, "pending")
+
+    def test_rejected_format_carries_the_ipp_status(self) -> None:
+        c = client.PrintHubClient(FakeSession(body=_job_response(status=0x040A)), "p")
+        with self.assertRaises(client.PrintHubResponseError) as ctx:
+            run(c.print_document(self.DOC, "image/jpeg"))
+        self.assertEqual(ctx.exception.status, 0x040A)
+
+    def test_bad_options_are_rejected_before_sending(self) -> None:
+        s = FakeSession(body=_job_response())
+        c = client.PrintHubClient(s, "p")
+        with self.assertRaises(ValueError):
+            run(c.print_document(self.DOC, "image/jpeg", copies=0))
+        self.assertEqual(s.calls, [])
+
+    def test_unauthorised(self) -> None:
+        c = client.PrintHubClient(FakeSession(status=401), "p")
+        with self.assertRaises(client.PrintHubAuthError):
+            run(c.print_document(self.DOC, "image/jpeg"))
+
+
 if __name__ == "__main__":
     unittest.main()
