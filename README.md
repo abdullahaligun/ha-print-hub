@@ -54,7 +54,7 @@ This table lists what has actually been verified, not what is expected to work.
 
 | Printer | Sensors | Print from HA | Scan from HA | Virtual printer | Notes |
 |---|---|---|---|---|---|
-| HP Smart Tank 580-590 series (product number 4A8D4A, firmware LWP1CN2510AR) | planned | planned | planned (eSCL 2.63 answers, state Idle) | planned | Wi-Fi 2.4 GHz only, no Ethernet. Accepts JPEG, PCLm, URF and PWG-raster, not PDF. Its print service can hang while ping still works. |
+| HP Smart Tank 580-590 series (product number 4A8D4A, firmware LWP1CN2510AR) | planned | planned | planned; the eSCL protocol was verified with a real scan (flatbed only, colour PDF at 150 dpi, about 7.5 s per page) | planned | Wi-Fi 2.4 GHz only, no Ethernet. Accepts JPEG, PCLm, URF and PWG-raster, not PDF. Its print service can hang while ping still works. |
 
 To add your printer, open an issue with the diagnostics output once it is available.
 
