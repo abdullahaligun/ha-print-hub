@@ -44,7 +44,7 @@ This table lists what has actually been verified, not what is expected to work.
 
 | Printer | Sensors | Print from HA | Virtual printer | Notes |
 |---|---|---|---|---|
-| HP Smart Tank 580-590 series | planned | planned | planned | Wi-Fi 2.4 GHz only, no Ethernet. Accepts JPEG, PCLm, URF and PWG-raster, not PDF. Its print service can hang while ping still works. |
+| HP Smart Tank 580-590 series (product number 4A8D4A, firmware LWP1CN2510AR) | planned | planned | planned | Wi-Fi 2.4 GHz only, no Ethernet. Accepts JPEG, PCLm, URF and PWG-raster, not PDF. Its print service can hang while ping still works. |
 
 To add your printer, open an issue with the diagnostics output once it is available.
 
