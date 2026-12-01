@@ -116,6 +116,17 @@ def encode_request(
     return bytes(out) + document
 
 
+def encode_error_response(status: int, request_id: int, message: str, version: tuple[int, int] = (2, 0)) -> bytes:
+    """A minimal IPP response that carries only a status code and a message."""
+    out = bytearray(struct.pack(">BBHI", version[0], version[1], status, request_id))
+    out.append(TAG_OPERATION)
+    out += _attr(TAG_CHARSET, "attributes-charset", b"utf-8")
+    out += _attr(TAG_LANGUAGE, "attributes-natural-language", b"en")
+    out += _attr(0x41, "status-message", message.encode("utf-8")[:255])  # textWithoutLanguage
+    out.append(TAG_END)
+    return bytes(out)
+
+
 def _encode_value(tag: int, value: Value) -> bytes:
     if tag in (TAG_INTEGER, TAG_ENUM):
         return struct.pack(">i", int(value))  # type: ignore[arg-type]

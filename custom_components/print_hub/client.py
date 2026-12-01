@@ -105,7 +105,7 @@ class PrintHubClient:
         self._request_id = (self._request_id % 0x7FFFFFFF) + 1
         return self._request_id
 
-    async def _post(self, body: bytes) -> bytes:
+    async def _post(self, body: bytes, timeout: float | None = None) -> bytes:
         kwargs: dict[str, Any] = {
             "data": body,
             "headers": {"Content-Type": "application/ipp"},
@@ -117,7 +117,7 @@ class PrintHubClient:
 
             kwargs["auth"] = BasicAuth(self._username, self._password or "")
         try:
-            async with asyncio.timeout(self._timeout):
+            async with asyncio.timeout(timeout or self._timeout):
                 async with self._session.post(self.url, **kwargs) as resp:
                     if resp.status in (401, 403):
                         raise PrintHubAuthError(f"printer answered HTTP {resp.status}")
@@ -132,6 +132,14 @@ class PrintHubClient:
     async def request(self, operation: int, **kwargs: Any) -> IppResponse:
         """Send one IPP request and return the decoded response."""
         return await self._send(encode_request(operation, self.printer_uri, request_id=self._next_id(), **kwargs))
+
+    async def forward_raw(self, body: bytes, timeout: float = 120) -> bytes:
+        """Send an IPP message as it is and return the printer's answer as it is.
+
+        Used by the virtual printer, which relays messages without interpreting them.
+        A print job can take a while to be accepted, so the timeout is longer.
+        """
+        return await self._post(body, timeout=timeout)
 
     async def _send(self, body: bytes) -> IppResponse:
         raw = await self._post(body)
