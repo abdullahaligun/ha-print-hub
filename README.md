@@ -64,6 +64,14 @@ To add your printer, open an issue with the diagnostics output once it is availa
 - A printer that supports IPP (most AirPrint / IPP Everywhere printers).
 - For scanning: a scanner or multifunction printer that supports eSCL / AirScan.
 
+## Security
+
+- **Stored passwords.** Passwords and private keys for scan destinations (mail, FTP, SFTP) are saved in Home Assistant's own configuration storage, in plain text, like other integrations do. Encoding them would not help: the code that sends the scan has to read them. Protect your Home Assistant configuration folder and encrypt your backups.
+- **Never in logs.** Passwords and keys are left out of error messages, diagnostics and logs.
+- **Safe defaults.** Plain FTP is off unless you explicitly allow it (use FTPS or SFTP). TLS certificates are verified by default. An SFTP server's identity is pinned by its fingerprint, and a changed key stops the upload before any login.
+- **Files.** Printing and scanning only read and write in folders listed in `allowlist_external_dirs`. Paths are resolved first, so `..` and symbolic links cannot reach outside them, and existing files are never overwritten.
+- **Printing a file** needs the same access as the folder it comes from; anyone who can call the services in Home Assistant can print and scan.
+
 ## Languages
 
 English and Turkish (Türkçe). Home Assistant shows the language you set in your profile. Adding a language is a single text file and needs no coding; see [CONTRIBUTING.md](CONTRIBUTING.md). The tests check every language file against the English one, so a missing or extra text is reported automatically.
