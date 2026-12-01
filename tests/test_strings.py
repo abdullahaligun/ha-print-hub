@@ -58,6 +58,32 @@ class TranslationTests(unittest.TestCase):
         self.assertNotEqual(tr["entity"]["sensor"]["state"]["name"], en["entity"]["sensor"]["state"]["name"])
         self.assertNotEqual(tr["config"]["error"]["cannot_connect"], en["config"]["error"]["cannot_connect"])
 
+    def test_options_screen_is_fully_translated(self) -> None:
+        """Every destination field, menu entry, step and error the options flow can show has a text."""
+        import re
+
+        ol = importlib.import_module("print_hub.options_logic")
+        options = _load(_PKG / "strings.json")["options"]
+        data = options["step"]["destination"]["data"]
+        for field in ol.all_field_names():
+            self.assertIn(field, data, f"no label for the field '{field}'")
+        for menu in ("add_destination", "edit_destination", "remove_destination"):
+            self.assertIn(menu, options["step"]["init"]["menu_options"])
+            self.assertIn(menu, options["step"], f"no step text for {menu}")
+        self.assertIn("destination", options["step"])
+        selector = _load(_PKG / "strings.json")["selector"]["destination_type"]["options"]
+        dc = importlib.import_module("print_hub.destination_config")
+        self.assertEqual(set(selector), set(dc.DESTINATION_TYPES))
+
+        sources = "\n".join((_PKG / name).read_text(encoding="utf-8") for name in ("destination_config.py", "options_logic.py", "config_flow.py"))
+        used = set(re.findall(r'errors\[[^\]]+\]\s*=\s*"(\w+)"', sources))
+        used |= set(re.findall(r'return \{"(?:type|base)": "(\w+)"\}', sources))
+        used |= set(re.findall(r'raise ValueError\("(\w+)"\)', sources))
+        used -= {"unknown"}
+        translated = set(options["error"])
+        self.assertTrue(used, "found no error keys to check")
+        self.assertTrue(used <= translated, f"errors without a text: {sorted(used - translated)}")
+
     def test_every_sensor_has_a_name(self) -> None:
         entity = _load(_PKG / "strings.json")["entity"]
         for d in defs.SENSORS:

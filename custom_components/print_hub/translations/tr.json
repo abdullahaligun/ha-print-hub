@@ -52,6 +52,83 @@
       "problem": { "name": "Sorun" }
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tarama hedefleri",
+        "description": "Taranan belgelerin gönderilebileceği yerler.",
+        "menu_options": {
+          "add_destination": "Hedef ekle",
+          "edit_destination": "Hedefi değiştir",
+          "remove_destination": "Hedefi kaldır"
+        }
+      },
+      "add_destination": {
+        "title": "Yeni hedef",
+        "description": "Hedefe kısa bir ad verin ve taramaların nereye gideceğini seçin.",
+        "data": {
+          "name": "Ad",
+          "type": "Tür"
+        }
+      },
+      "edit_destination": {
+        "title": "Hedefi değiştir",
+        "description": "Kayıtlı hedefler:\n{list}",
+        "data": {
+          "name": "Hedef"
+        }
+      },
+      "remove_destination": {
+        "title": "Hedefi kaldır",
+        "data": {
+          "name": "Hedef"
+        }
+      },
+      "destination": {
+        "title": "Hedef {name}",
+        "description": "Tür: {type}. Parola ya da anahtar buraya yazılabilir ya da tarama gönderilirken bir dosyadan okunması için file:/dosya/yolu biçiminde verilebilir. Bir hedefi değiştirirken, kayıtlı sırrı korumak için sır alanını boş bırakın.",
+        "data": {
+          "folder": "Klasör",
+          "name": "Dosya adı (isteğe bağlı)",
+          "host": "Sunucu",
+          "port": "Bağlantı noktası",
+          "security": "Güvenlik",
+          "verify_tls": "TLS sertifikasını doğrula",
+          "allow_insecure": "Düz FTP'ye izin ver (güvensiz)",
+          "username": "Kullanıcı adı",
+          "password": "Parola",
+          "private_key": "Özel anahtar",
+          "key_passphrase": "Özel anahtar parolası",
+          "sender": "Gönderen adresi",
+          "recipients": "Alıcılar",
+          "subject": "Konu",
+          "directory": "Uzak klasör",
+          "host_key_fingerprint": "Sunucu parmak izi",
+          "trust_on_first_use": "Sunucuya ilk bağlantıda güven"
+        },
+        "data_description": {
+          "folder": "allowlist_external_dirs içinde listelenmiş olmalıdır.",
+          "name": "Kaydedilen tarama dosyalarının adı. Boş bırakılırsa zaman damgası kullanılır.",
+          "recipients": "Bir ya da daha fazla e-posta adresi, virgülle ayrılmış.",
+          "allow_insecure": "Düz FTP parolayı şifresiz gönderir. Mümkünse FTPS ya da SFTP kullanın.",
+          "host_key_fingerprint": "Sunucu anahtarının SHA256 parmak izi. Farklı bir anahtar yüklemeyi durdurur.",
+          "trust_on_first_use": "Henüz kayıtlı parmak izi yoksa bir kez gereklidir."
+        }
+      }
+    },
+    "error": {
+      "required": "Bu alan zorunludur.",
+      "invalid_port": "1 ile 65535 arasında bir bağlantı noktası girin.",
+      "invalid_address": "Geçerli bir e-posta adresi girin (en fazla 10 alıcı).",
+      "invalid_security": "Listeden bir güvenlik kipi seçin.",
+      "insecure_not_allowed": "Düz FTP yalnızca güvensiz seçeneğini işaretlerseniz kullanılabilir.",
+      "password_or_key_required": "Bir parola ya da özel anahtar verin.",
+      "invalid_type": "Bilinmeyen hedef türü.",
+      "name_invalid": "1 ile 40 arasında harf, rakam, boşluk, alt çizgi ya da tire kullanın.",
+      "name_exists": "Bu adla bir hedef zaten var.",
+      "not_found": "Bu hedef artık yok."
+    }
+  },
   "services": {
     "print_file": {
       "name": "Dosya yazdır",
@@ -89,6 +166,14 @@
     }
   },
   "selector": {
+    "destination_type": {
+      "options": {
+        "folder": "Klasör",
+        "email": "E-posta",
+        "ftp": "FTP / FTPS",
+        "sftp": "SFTP"
+      }
+    },
     "color_mode": {
       "options": {
         "color": "Renkli",

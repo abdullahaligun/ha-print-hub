@@ -52,6 +52,83 @@
       "problem": { "name": "Problem" }
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Scan destinations",
+        "description": "Where finished scans can be sent.",
+        "menu_options": {
+          "add_destination": "Add a destination",
+          "edit_destination": "Change a destination",
+          "remove_destination": "Remove a destination"
+        }
+      },
+      "add_destination": {
+        "title": "New destination",
+        "description": "Give the destination a short name and choose where scans go.",
+        "data": {
+          "name": "Name",
+          "type": "Type"
+        }
+      },
+      "edit_destination": {
+        "title": "Change a destination",
+        "description": "Saved destinations:\n{list}",
+        "data": {
+          "name": "Destination"
+        }
+      },
+      "remove_destination": {
+        "title": "Remove a destination",
+        "data": {
+          "name": "Destination"
+        }
+      },
+      "destination": {
+        "title": "Destination {name}",
+        "description": "Type: {type}. A password or key can be typed here, or given as file:/path/to/secret to read it from a file when a scan is sent. When changing a destination, leave a secret empty to keep the saved one.",
+        "data": {
+          "folder": "Folder",
+          "name": "File name (optional)",
+          "host": "Server",
+          "port": "Port",
+          "security": "Security",
+          "verify_tls": "Verify the TLS certificate",
+          "allow_insecure": "Allow plain FTP (insecure)",
+          "username": "User name",
+          "password": "Password",
+          "private_key": "Private key",
+          "key_passphrase": "Private key passphrase",
+          "sender": "Sender address",
+          "recipients": "Recipients",
+          "subject": "Subject",
+          "directory": "Remote folder",
+          "host_key_fingerprint": "Server fingerprint",
+          "trust_on_first_use": "Trust the server on the first connection"
+        },
+        "data_description": {
+          "folder": "Must be listed in allowlist_external_dirs.",
+          "name": "Name for the saved scan files. Left empty, a time stamp is used.",
+          "recipients": "One or more e-mail addresses, separated by commas.",
+          "allow_insecure": "Plain FTP sends the password unencrypted. Use FTPS or SFTP if you can.",
+          "host_key_fingerprint": "SHA256 fingerprint of the server's key. A different key stops the upload.",
+          "trust_on_first_use": "Needed once if no fingerprint is saved yet."
+        }
+      }
+    },
+    "error": {
+      "required": "This field is required.",
+      "invalid_port": "Enter a port between 1 and 65535.",
+      "invalid_address": "Enter a valid e-mail address (up to 10 recipients).",
+      "invalid_security": "Choose a security mode from the list.",
+      "insecure_not_allowed": "Plain FTP is only allowed when you tick the insecure option.",
+      "password_or_key_required": "Give a password or a private key.",
+      "invalid_type": "Unknown destination type.",
+      "name_invalid": "Use 1 to 40 letters, digits, spaces, underscores or hyphens.",
+      "name_exists": "A destination with this name already exists.",
+      "not_found": "This destination no longer exists."
+    }
+  },
   "services": {
     "print_file": {
       "name": "Print a file",
@@ -89,6 +166,14 @@
     }
   },
   "selector": {
+    "destination_type": {
+      "options": {
+        "folder": "Folder",
+        "email": "E-mail",
+        "ftp": "FTP / FTPS",
+        "sftp": "SFTP"
+      }
+    },
     "color_mode": {
       "options": {
         "color": "Colour",
