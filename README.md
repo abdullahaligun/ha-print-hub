@@ -21,7 +21,17 @@ One Home Assistant integration for 2D (paper) network printers. Install it from 
 - Files are converted when the printer cannot take the format, where possible.
 - Optional: only Home Assistant admins may print.
 
-### 3. Virtual printer with an isolation layer
+### 3. Scan from Home Assistant
+
+Scanning is started from Home Assistant (a service `print_hub.scan` and a button on the dashboard card) and uses the printer's eSCL / AirScan interface. The result can be sent to one or more destinations:
+
+- **A shared folder** reachable from Home Assistant (for example a mounted share or a local directory you allow).
+- **An e-mail address** through an SMTP server you configure.
+- **An FTP or SFTP server** (host, user name and password in the integration's settings).
+
+Options per scan: resolution, colour or grayscale, paper size, scan source (flatbed or document feeder, when the printer has one), and output format (PDF, JPEG). Credentials are stored in Home Assistant's own configuration storage, like other integrations. Scans are kept for a limited time that you set.
+
+### 4. Virtual printer with an isolation layer
 
 The physical printer can stay in its own network segment (for example an IoT network). The integration exposes a virtual printer on the network you choose, so phones and PCs can print from their normal print menu without direct access to the real device.
 
@@ -42,9 +52,9 @@ The physical printer can stay in its own network segment (for example an IoT net
 
 This table lists what has actually been verified, not what is expected to work.
 
-| Printer | Sensors | Print from HA | Virtual printer | Notes |
-|---|---|---|---|---|
-| HP Smart Tank 580-590 series (product number 4A8D4A, firmware LWP1CN2510AR) | planned | planned | planned | Wi-Fi 2.4 GHz only, no Ethernet. Accepts JPEG, PCLm, URF and PWG-raster, not PDF. Its print service can hang while ping still works. |
+| Printer | Sensors | Print from HA | Scan from HA | Virtual printer | Notes |
+|---|---|---|---|---|---|
+| HP Smart Tank 580-590 series (product number 4A8D4A, firmware LWP1CN2510AR) | planned | planned | planned (eSCL 2.63 answers, state Idle) | planned | Wi-Fi 2.4 GHz only, no Ethernet. Accepts JPEG, PCLm, URF and PWG-raster, not PDF. Its print service can hang while ping still works. |
 
 To add your printer, open an issue with the diagnostics output once it is available.
 
@@ -52,6 +62,7 @@ To add your printer, open an issue with the diagnostics output once it is availa
 
 - Home Assistant (any installation type, no Supervisor needed).
 - A printer that supports IPP (most AirPrint / IPP Everywhere printers).
+- For scanning: a scanner or multifunction printer that supports eSCL / AirScan.
 
 ## Notes
 
