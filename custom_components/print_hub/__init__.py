@@ -1,4 +1,4 @@
-"""HA Print Hub: sensors and printing for 2D network printers (scanning and a virtual printer come later)."""
+"""HA Print Hub: sensors, printing and scanning for 2D network printers (a virtual printer comes later)."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from .const import CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL, DOMAIN
 from .coordinator import PrintHubCoordinator
 from .services import async_register_services
 from .validation import build_client
+from .view import PrintHubPrintView
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
@@ -22,8 +23,9 @@ type PrintHubConfigEntry = ConfigEntry[PrintHubCoordinator]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the services; they are not tied to one config entry."""
+    """Register the services and the upload endpoint; they are not tied to one config entry."""
     async_register_services(hass)
+    hass.http.register_view(PrintHubPrintView())
     return True
 
 

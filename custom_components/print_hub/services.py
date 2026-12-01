@@ -79,6 +79,36 @@ def _target_entries(hass: HomeAssistant, call: ServiceCall) -> list[ConfigEntry]
     return wanted
 
 
+async def print_data(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    data: bytes,
+    *,
+    job_name: str = "Print Hub",
+    copies: int = 1,
+    color_mode: str | None = None,
+    sides: str | None = None,
+    orientation: str | None = None,
+) -> list[Any]:
+    """Print a document on one printer. Raises PrintFileError (the user's file or choice is
+    wrong) or PrintHubError (the printer refused or could not be reached). Shared by the
+    service and the upload endpoint."""
+    coordinator = entry.runtime_data
+    jobs = await print_bytes(
+        coordinator.client,
+        data,
+        coordinator.data.document_formats,
+        hass.async_add_executor_job,
+        job_name=job_name,
+        copies=copies,
+        color_mode=color_mode,
+        sides=sides,
+        orientation=orientation,
+    )
+    await coordinator.async_request_refresh()
+    return jobs
+
+
 async def _print_file(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     entries = _target_entries(hass, call)
     try:
@@ -88,13 +118,11 @@ async def _print_file(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
 
     results: list[dict[str, Any]] = []
     for entry in entries:
-        coordinator = entry.runtime_data
         try:
-            jobs = await print_bytes(
-                coordinator.client,
+            jobs = await print_data(
+                hass,
+                entry,
                 data,
-                coordinator.data.document_formats,
-                hass.async_add_executor_job,
                 job_name=call.data["job_name"],
                 copies=call.data["copies"],
                 color_mode=call.data.get("color_mode"),
@@ -106,7 +134,6 @@ async def _print_file(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
         except PrintHubError as err:
             raise HomeAssistantError(f"The printer could not take the job: {err}") from err
         results.append({"printer": entry.title, "jobs": [{"id": j.job_id, "state": j.state} for j in jobs]})
-    await _refresh(entries)
     return {"printers": results}
 
 

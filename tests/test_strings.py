@@ -177,6 +177,19 @@ class TranslationTests(unittest.TestCase):
         known = set(_load(_PKG / "strings.json")["exceptions"])
         self.assertTrue(used <= known, used - known)
 
+    def test_manifest_lists_the_home_assistant_components_the_code_uses(self) -> None:
+        """hassfest fails when the code imports a component the manifest does not depend on."""
+        import re
+
+        manifest = _load(_PKG / "manifest.json")
+        declared = set(manifest.get("dependencies", [])) | set(manifest.get("after_dependencies", []))
+        used = set()
+        for path in _PKG.glob("*.py"):
+            used |= set(re.findall(r"^\s*from homeassistant\.components\.(\w+)", path.read_text(encoding="utf-8"), re.M))
+        # sensor and binary_sensor are platforms of this integration, not dependencies
+        used -= {"sensor", "binary_sensor"}
+        self.assertTrue(used <= declared, f"add to manifest dependencies: {sorted(used - declared)}")
+
     def test_all_python_files_parse(self) -> None:
         for f in _PKG.glob("*.py"):
             ast.parse(f.read_text(encoding="utf-8"), filename=str(f))
