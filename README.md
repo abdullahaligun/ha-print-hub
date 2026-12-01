@@ -41,6 +41,22 @@ The physical printer can stay in its own network segment (for example an IoT net
 - Keeps jobs in its own queue and retries while the printer is unreachable.
 - The printer's own ports are never published to the other networks.
 
+## Dashboard card
+
+The integration adds a card by itself (no resource to add). In a dashboard, add a manual card:
+
+```yaml
+type: custom:print-hub-card
+title: Printer
+destinations:        # names of the scan destinations saved in the integration's options
+  - Home mail
+  - NAS
+# device_id: ...     # only needed with more than one printer
+# show_scan: false   # hide a section if you do not need it
+```
+
+The card prints a file chosen in the browser (PDF, JPEG or PNG, up to 25 MB; nothing is stored) and starts a scan that is sent to the destinations you tick. It follows Home Assistant's language. To add a language to the card, add a block to `STRINGS` in `custom_components/print_hub/frontend/print-hub-card.js`; the tests check it against English.
+
 ## Installation
 
 1. Add this repository to HACS as a custom repository (category: Integration) and install it.

@@ -190,6 +190,13 @@ class TranslationTests(unittest.TestCase):
         used -= {"sensor", "binary_sensor"}
         self.assertTrue(used <= declared, f"add to manifest dependencies: {sorted(used - declared)}")
 
+    def test_version_and_card_file_are_consistent(self) -> None:
+        const = importlib.import_module("print_hub.const")
+        self.assertEqual(_load(_PKG / "manifest.json")["version"], const.VERSION)
+        card = _PKG / "frontend" / "print-hub-card.js"
+        self.assertTrue(card.is_file())
+        self.assertTrue(const.CARD_URL.endswith("/" + card.name))
+
     def test_all_python_files_parse(self) -> None:
         for f in _PKG.glob("*.py"):
             ast.parse(f.read_text(encoding="utf-8"), filename=str(f))

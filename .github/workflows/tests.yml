@@ -12,3 +12,7 @@ jobs:
           python-version: "3.13"
       - run: pip install pillow pypdfium2==5.15.2 paramiko==5.1.0
       - run: python -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node --test "tests/js/*.test.mjs"

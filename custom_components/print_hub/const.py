@@ -1,6 +1,8 @@
 """Constants for HA Print Hub."""
 
 DOMAIN = "print_hub"
+VERSION = "0.0.1"  # must match manifest.json (a test checks it); used to refresh the card in browsers
+CARD_URL = "/print_hub_static/print-hub-card.js"
 
 CONF_HOST = "host"
 CONF_PORT = "port"
