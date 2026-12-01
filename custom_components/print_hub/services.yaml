@@ -1,8 +1,11 @@
 print_file:
-  target:
-    device:
-      integration: print_hub
   fields:
+    device_id:
+      selector:
+        device:
+          multiple: true
+          filter:
+            - integration: print_hub
     file:
       required: true
       example: "/config/www/letter.pdf"

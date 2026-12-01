@@ -52,7 +52,7 @@ class TranslationTests(unittest.TestCase):
         strings = _load(_PKG / "strings.json")
         translated = set(strings["services"]["print_file"]["fields"])
         code = (_PKG / "services.py").read_text(encoding="utf-8")
-        schema_fields = set(re.findall(r'vol\.(?:Optional|Required)\("(\w+)"', code)) - {"device_id"}
+        schema_fields = set(re.findall(r'vol\.(?:Optional|Required)\("(\w+)"', code))
         self.assertEqual(yaml_fields, translated)
         self.assertEqual(yaml_fields, schema_fields)
         for field in translated:

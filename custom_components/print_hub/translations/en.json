@@ -57,6 +57,10 @@
       "name": "Print a file",
       "description": "Prints a PDF, JPEG or PNG file from a folder Home Assistant is allowed to read.",
       "fields": {
+        "device_id": {
+          "name": "Printer",
+          "description": "The printer to print on. Not needed when only one printer is set up."
+        },
         "file": {
           "name": "File",
           "description": "Full path of the file. The folder must be listed in allowlist_external_dirs."
