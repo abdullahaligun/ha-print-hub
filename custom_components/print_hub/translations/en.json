@@ -61,7 +61,23 @@
           "add_destination": "Add a destination",
           "edit_destination": "Change a destination",
           "remove_destination": "Remove a destination",
-          "settings": "Printer settings"
+          "settings": "Printer settings",
+          "virtual_printer": "Virtual printer"
+        }
+      },
+      "virtual_printer": {
+        "title": "Virtual printer",
+        "description": "Share this printer with another network without giving that network access to the printer itself. Off by default. Phones and computers add the virtual printer by its address (ipp://address:port/ipp/print). Only the networks you list can use it, and it listens on one address only.",
+        "data": {
+          "virtual_enabled": "Turn the virtual printer on",
+          "virtual_bind": "Address to listen on",
+          "virtual_port": "Port",
+          "virtual_networks": "Networks that may print"
+        },
+        "data_description": {
+          "virtual_bind": "An address of this computer on the network the clients are in, for example the address Home Assistant has there. Not 0.0.0.0.",
+          "virtual_port": "1024 or higher.",
+          "virtual_networks": "Private networks only, for example 192.168.4.0/24. Separate several with commas or new lines. Clients outside these get no answer."
         }
       },
       "settings": {
@@ -141,7 +157,15 @@
       "invalid_type": "Unknown destination type.",
       "name_invalid": "Use 1 to 40 letters, digits, spaces, underscores or hyphens.",
       "name_exists": "A destination with this name already exists.",
-      "not_found": "This destination no longer exists."
+      "not_found": "This destination no longer exists.",
+      "bind_required": "Enter the address to listen on.",
+      "bind_specific": "Enter one specific address, not 0.0.0.0 or ::.",
+      "invalid_address": "This is not a valid address.",
+      "invalid_virtual_port": "Enter a port between 1024 and 65535.",
+      "networks_required": "List at least one network that may print.",
+      "invalid_network": "One of the networks is not valid. Use the form 192.168.4.0/24.",
+      "network_not_private": "Only private networks are allowed (for example 192.168.x.x or 10.x.x.x).",
+      "too_many_networks": "At most 16 networks."
     }
   },
   "services": {

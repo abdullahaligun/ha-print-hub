@@ -67,7 +67,7 @@ class TranslationTests(unittest.TestCase):
         data = options["step"]["destination"]["data"]
         for field in ol.all_field_names():
             self.assertIn(field, data, f"no label for the field '{field}'")
-        for menu in ("add_destination", "edit_destination", "remove_destination", "settings"):
+        for menu in ("add_destination", "edit_destination", "remove_destination", "settings", "virtual_printer"):
             self.assertIn(menu, options["step"]["init"]["menu_options"])
             self.assertIn(menu, options["step"], f"no step text for {menu}")
         self.assertIn("destination", options["step"])
@@ -75,8 +75,14 @@ class TranslationTests(unittest.TestCase):
         dc = importlib.import_module("print_hub.destination_config")
         self.assertEqual(set(selector), set(dc.DESTINATION_TYPES))
 
-        sources = "\n".join((_PKG / name).read_text(encoding="utf-8") for name in ("destination_config.py", "options_logic.py", "config_flow.py"))
+        sources = "\n".join(
+            (_PKG / name).read_text(encoding="utf-8")
+            for name in ("destination_config.py", "options_logic.py", "config_flow.py", "virtual_settings.py")
+        )
         used = set(re.findall(r'errors\[[^\]]+\]\s*=\s*"(\w+)"', sources))
+        used |= set(re.findall(r'return "(invalid_network|network_not_private)"', sources))  # check_network's answers
+        vdata = _load(_PKG / "strings.json")["options"]["step"]["virtual_printer"]["data"]
+        self.assertEqual(set(vdata), {"virtual_enabled", "virtual_bind", "virtual_port", "virtual_networks"})
         used |= set(re.findall(r'return \{"(?:type|base)": "(\w+)"\}', sources))
         used |= set(re.findall(r'raise ValueError\("(\w+)"\)', sources))
         used -= {"unknown"}

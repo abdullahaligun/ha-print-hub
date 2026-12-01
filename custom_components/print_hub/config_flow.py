@@ -36,6 +36,10 @@ from .const import (
     OPTION_ADMIN_ONLY,
     OPTION_SCAN_PORT,
     OPTION_SCAN_SSL,
+    OPTION_VIRTUAL_BIND,
+    OPTION_VIRTUAL_ENABLED,
+    OPTION_VIRTUAL_NETWORKS,
+    OPTION_VIRTUAL_PORT,
 )
 from .destination_config import DESTINATION_TYPES, valid_destination_name
 from .options_logic import (
@@ -53,6 +57,7 @@ from .options_logic import (
     update_destination,
 )
 from .validation import async_validate, unique_id
+from .virtual_settings import prepare_virtual, virtual_values
 
 
 def _schema(defaults: dict[str, Any]) -> vol.Schema:
@@ -144,8 +149,29 @@ class PrintHubOptionsFlow(OptionsFlow):
         options = ["add_destination"]
         if self._destinations():
             options += ["edit_destination", "remove_destination"]
-        options.append("settings")
+        options += ["settings", "virtual_printer"]
         return self.async_show_menu(step_id="init", menu_options=options)
+
+    # -- the virtual printer ---------------------------------------------
+    async def async_step_virtual_printer(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
+        values = virtual_values(dict(self.config_entry.options))
+        if user_input is not None:
+            saved, errors = prepare_virtual(user_input)
+            if not errors:
+                return self.async_create_entry(data={**self.config_entry.options, **saved})
+            values = {**values, **user_input}
+        schema = vol.Schema(
+            {
+                vol.Required(OPTION_VIRTUAL_ENABLED, default=bool(values[OPTION_VIRTUAL_ENABLED])): bool,
+                vol.Optional(OPTION_VIRTUAL_BIND, default=str(values[OPTION_VIRTUAL_BIND])): str,
+                vol.Required(OPTION_VIRTUAL_PORT, default=int(values[OPTION_VIRTUAL_PORT])): int,
+                vol.Optional(OPTION_VIRTUAL_NETWORKS, default=str(values[OPTION_VIRTUAL_NETWORKS])): TextSelector(
+                    TextSelectorConfig(multiline=True)
+                ),
+            }
+        )
+        return self.async_show_form(step_id="virtual_printer", data_schema=schema, errors=errors)
 
     # -- printer-wide settings -------------------------------------------
     async def async_step_settings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

@@ -36,10 +36,10 @@ Options per scan: resolution, colour or grayscale, paper size, scan source (flat
 The physical printer can stay in its own network segment (for example an IoT network). The integration exposes a virtual printer on the network you choose, so phones and PCs can print from their normal print menu without direct access to the real device.
 
 - Listens only on the interface you select.
-- Advertises itself as an AirPrint / IPP printer through Home Assistant's mDNS.
-- Per-network allow list for who may print.
-- Keeps jobs in its own queue and retries while the printer is unreachable.
-- The printer's own ports are never published to the other networks.
+- Per-network allow list for who may print (private networks only; clients outside it get no answer).
+- Forwards printing and reading operations only; operations that make the printer fetch a URL are refused.
+- The real printer's address and the printer's own ports never reach the other network.
+- **Experimental, off by default.** Phones and computers add it by address (`ipp://address:port/ipp/print`). Not done yet: AirPrint / mDNS advertisement, TLS, and a queue that retries while the printer is asleep. See [docs/virtual-printer.md](docs/virtual-printer.md).
 
 ## Dashboard card
 

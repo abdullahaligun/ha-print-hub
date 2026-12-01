@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 from homeassistant.components.frontend import add_extra_js_url
@@ -13,11 +14,22 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
-from .const import CARD_URL, CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL, DOMAIN, VERSION
+from .const import (
+    CARD_URL,
+    CONF_VERIFY_SSL,
+    DEFAULT_VERIFY_SSL,
+    DOMAIN,
+    OPTION_VIRTUAL_BIND,
+    OPTION_VIRTUAL_PORT,
+    VERSION,
+)
 from .coordinator import PrintHubCoordinator
 from .services import async_register_services
 from .validation import build_client
 from .view import PrintHubPrintView
+from .virtual_setup import build_virtual_server, settings_changed
+
+_LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
@@ -46,10 +58,41 @@ async def async_setup_entry(hass: HomeAssistant, entry: PrintHubConfigEntry) -> 
     coordinator = PrintHubCoordinator(hass, entry, build_client(session, dict(entry.data)))
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    coordinator.started_options = dict(entry.options)
+    await _async_start_virtual_printer(coordinator, entry)
+    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
+async def _async_start_virtual_printer(coordinator: PrintHubCoordinator, entry: PrintHubConfigEntry) -> None:
+    """Start the virtual printer when it is switched on. A failure never breaks the integration."""
+    server = build_virtual_server(dict(entry.options), coordinator.client)
+    if server is None:
+        return
+    try:
+        await server.start()
+    except OSError as err:
+        _LOGGER.warning(
+            "The virtual printer could not start on %s:%s (%s). Is the address one of this computer's and the port free?",
+            entry.options.get(OPTION_VIRTUAL_BIND),
+            entry.options.get(OPTION_VIRTUAL_PORT),
+            err.strerror or type(err).__name__,
+        )
+        return
+    coordinator.virtual_server = server
+
+
+async def _async_options_updated(hass: HomeAssistant, entry: PrintHubConfigEntry) -> None:
+    """Restart only when a virtual printer setting changed (not for destinations or fingerprints)."""
+    if settings_changed(entry.runtime_data.started_options, dict(entry.options)):
+        await hass.config_entries.async_reload(entry.entry_id)
+
+
 async def async_unload_entry(hass: HomeAssistant, entry: PrintHubConfigEntry) -> bool:
     """Unload a config entry."""
+    server = entry.runtime_data.virtual_server
+    if server is not None:
+        await server.stop()
+        entry.runtime_data.virtual_server = None
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

@@ -33,6 +33,8 @@ class PrintHubCoordinator(DataUpdateCoordinator[PrinterInfo]):
             update_interval=SCAN_INTERVAL,
         )
         self.client = client
+        self.virtual_server = None  # the virtual printer's server, when it is switched on and running
+        self.started_options: dict = {}  # the options this entry was set up with, to spot a change that needs a restart
 
     async def _async_update_data(self) -> PrinterInfo:
         try:

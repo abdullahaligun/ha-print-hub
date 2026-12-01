@@ -61,7 +61,23 @@
           "add_destination": "Hedef ekle",
           "edit_destination": "Hedefi değiştir",
           "remove_destination": "Hedefi kaldır",
-          "settings": "Yazıcı ayarları"
+          "settings": "Yazıcı ayarları",
+          "virtual_printer": "Sanal yazıcı"
+        }
+      },
+      "virtual_printer": {
+        "title": "Sanal yazıcı",
+        "description": "Bu yazıcıyı, o ağın yazıcının kendisine erişmesine izin vermeden başka bir ağla paylaşın. Varsayılan olarak kapalıdır. Telefonlar ve bilgisayarlar sanal yazıcıyı adresiyle ekler (ipp://adres:port/ipp/print). Yalnızca listelediğiniz ağlar kullanabilir ve tek bir adreste dinler.",
+        "data": {
+          "virtual_enabled": "Sanal yazıcıyı aç",
+          "virtual_bind": "Dinlenecek adres",
+          "virtual_port": "Bağlantı noktası",
+          "virtual_networks": "Yazdırabilecek ağlar"
+        },
+        "data_description": {
+          "virtual_bind": "İstemcilerin bulunduğu ağda bu bilgisayarın adresi, örneğin Home Assistant'ın orada sahip olduğu adres. 0.0.0.0 olamaz.",
+          "virtual_port": "1024 ya da daha büyük.",
+          "virtual_networks": "Yalnızca özel ağlar, örneğin 192.168.4.0/24. Birden fazlasını virgül ya da yeni satırla ayırın. Bunların dışındaki istemciler yanıt almaz."
         }
       },
       "settings": {
@@ -141,7 +157,15 @@
       "invalid_type": "Bilinmeyen hedef türü.",
       "name_invalid": "1 ile 40 arasında harf, rakam, boşluk, alt çizgi ya da tire kullanın.",
       "name_exists": "Bu adla bir hedef zaten var.",
-      "not_found": "Bu hedef artık yok."
+      "not_found": "Bu hedef artık yok.",
+      "bind_required": "Dinlenecek adresi girin.",
+      "bind_specific": "0.0.0.0 ya da :: değil, belirli bir adres girin.",
+      "invalid_address": "Bu geçerli bir adres değil.",
+      "invalid_virtual_port": "1024 ile 65535 arasında bir bağlantı noktası girin.",
+      "networks_required": "Yazdırabilecek en az bir ağ listeleyin.",
+      "invalid_network": "Ağlardan biri geçerli değil. 192.168.4.0/24 biçimini kullanın.",
+      "network_not_private": "Yalnızca özel ağlara izin verilir (örneğin 192.168.x.x ya da 10.x.x.x).",
+      "too_many_networks": "En fazla 16 ağ."
     }
   },
   "services": {
