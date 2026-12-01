@@ -130,6 +130,44 @@
     }
   },
   "services": {
+    "scan": {
+      "name": "Scan a document",
+      "description": "Scans a page on the printer's scanner and sends it to one or more saved destinations. Returns what happened for each destination.",
+      "fields": {
+        "device_id": {
+          "name": "Printer",
+          "description": "The printer to scan on. Not needed when only one printer is set up."
+        },
+        "destinations": {
+          "name": "Destinations",
+          "description": "Names of saved scan destinations (add them in the integration's options). Each one receives the scan."
+        },
+        "source": {
+          "name": "Input",
+          "description": "Flatbed glass (Platen) or document feeder (Feeder), if the scanner has one."
+        },
+        "color": {
+          "name": "Colour",
+          "description": "Colour, grayscale or black and white."
+        },
+        "resolution": {
+          "name": "Resolution",
+          "description": "Scan resolution in dpi. Must be one the scanner offers (for example 150, 300 or 600)."
+        },
+        "document_format": {
+          "name": "File type",
+          "description": "PDF or JPEG."
+        },
+        "paper": {
+          "name": "Paper size",
+          "description": "The area to scan."
+        },
+        "max_pages": {
+          "name": "Pages",
+          "description": "Most pages to take from a document feeder. A flatbed always gives one page."
+        }
+      }
+    },
     "print_file": {
       "name": "Print a file",
       "description": "Prints a PDF, JPEG or PNG file from a folder Home Assistant is allowed to read.",
@@ -174,6 +212,34 @@
         "sftp": "SFTP"
       }
     },
+    "scan_source": {
+      "options": {
+        "Platen": "Flatbed glass",
+        "Feeder": "Document feeder"
+      }
+    },
+    "scan_color": {
+      "options": {
+        "color": "Colour",
+        "grayscale": "Grayscale",
+        "blackwhite": "Black and white"
+      }
+    },
+    "scan_format": {
+      "options": {
+        "pdf": "PDF",
+        "jpeg": "JPEG"
+      }
+    },
+    "scan_paper": {
+      "options": {
+        "a4": "A4",
+        "a5": "A5",
+        "a6": "A6",
+        "letter": "Letter",
+        "legal": "Legal"
+      }
+    },
     "color_mode": {
       "options": {
         "color": "Colour",
@@ -197,6 +263,9 @@
   "exceptions": {
     "no_printer": {
       "message": "No Print Hub printer matches this call. Choose a printer as the target."
+    },
+    "unknown_destination": {
+      "message": "No saved scan destination named {name}. Available: {available}."
     },
     "several_printers": {
       "message": "More than one printer is configured. Choose one as the target."

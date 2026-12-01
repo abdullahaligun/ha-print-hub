@@ -1,4 +1,4 @@
-"""The print_hub.print_file service."""
+"""The print_hub.print_file and print_hub.scan services."""
 
 from __future__ import annotations
 
@@ -11,14 +11,26 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.util import dt as dt_util
 
 from .client import PrintHubError
-from .const import DOMAIN
+from .const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME, CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL, DOMAIN
+from .destination_config import build_delivery
+from .escl import COLOR_MODES as SCAN_COLORS
+from .escl import FORMATS, PAPER_SIZES, SOURCES, EsclError
 from .files import read_document
+from .options_logic import OPTION_KEY, get_destinations, with_fingerprint
 from .print_flow import PrintFileError, print_bytes
 from .printing import COLOR_MODES, ORIENTATIONS, SIDES
+from .scan_flow import ScanDeliveryError, run_scan
+from .scanner import EsclClient
 
 SERVICE_PRINT_FILE = "print_file"
+SERVICE_SCAN = "scan"
+DEFAULT_SCAN_PORT = 443  # most scanners serve eSCL over TLS; 80 is common too
+OPTION_SCAN_PORT = "scan_port"
+OPTION_SCAN_SSL = "scan_ssl"
 
 PRINT_FILE_SCHEMA = vol.Schema(
     {
@@ -29,6 +41,19 @@ PRINT_FILE_SCHEMA = vol.Schema(
         vol.Optional("sides"): vol.In(SIDES),
         vol.Optional("orientation"): vol.In(tuple(ORIENTATIONS)),
         vol.Optional("job_name", default="Print Hub"): cv.string,
+    }
+)
+
+SCAN_SCHEMA = vol.Schema(
+    {
+        vol.Optional("device_id"): vol.All(cv.ensure_list, [cv.string]),
+        vol.Required("destinations"): vol.All(cv.ensure_list, [cv.string], vol.Length(min=1)),
+        vol.Optional("source", default="Platen"): vol.In(SOURCES),
+        vol.Optional("color", default="color"): vol.In(tuple(SCAN_COLORS)),
+        vol.Optional("resolution", default=300): vol.All(vol.Coerce(int), vol.Range(min=75, max=1200)),
+        vol.Optional("document_format", default="pdf"): vol.In(tuple(FORMATS)),
+        vol.Optional("paper", default="a4"): vol.In(tuple(PAPER_SIZES)),
+        vol.Optional("max_pages", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=50)),
     }
 )
 
@@ -90,16 +115,97 @@ async def _refresh(entries: list[ConfigEntry]) -> None:
         await entry.runtime_data.async_request_refresh()
 
 
+def _scanner_for(hass: HomeAssistant, entry: ConfigEntry) -> EsclClient:
+    """The eSCL client for a printer: same address and login, scan port from the options."""
+    verify = entry.data.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL)
+    return EsclClient(
+        async_get_clientsession(hass, verify_ssl=verify),
+        entry.data[CONF_HOST].strip(),
+        int(entry.options.get(OPTION_SCAN_PORT, DEFAULT_SCAN_PORT)),
+        tls=bool(entry.options.get(OPTION_SCAN_SSL, True)),
+        verify_ssl=verify,
+        username=entry.data.get(CONF_USERNAME) or None,
+        password=entry.data.get(CONF_PASSWORD) or None,
+    )
+
+
+def _remember_fingerprint(hass: HomeAssistant, entry: ConfigEntry, destination: str, fingerprint: str) -> None:
+    """Called from the worker thread after an SFTP upload: pin the server key once."""
+
+    def save() -> None:
+        updated = with_fingerprint(get_destinations(dict(entry.options)), destination, fingerprint)
+        if updated is not None:
+            hass.config_entries.async_update_entry(entry, options={**entry.options, OPTION_KEY: updated})
+
+    hass.loop.call_soon_threadsafe(save)
+
+
+async def _scan(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
+    entries = _target_entries(hass, call)
+    if len(entries) != 1:
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="several_printers")
+    entry = entries[0]
+
+    saved = get_destinations(dict(entry.options))
+    wanted: list[str] = list(dict.fromkeys(call.data["destinations"]))  # keep the order, drop repeats
+    unknown = [n for n in wanted if n not in saved]
+    if unknown:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="unknown_destination",
+            translation_placeholders={"name": ", ".join(unknown), "available": ", ".join(saved) or "-"},
+        )
+
+    try:
+        deliveries = [
+            build_delivery(saved[name], hass.config.is_allowed_path, _fingerprint_saver(hass, entry, name))
+            for name in wanted
+        ]
+    except ValueError as err:
+        raise ServiceValidationError(str(err)) from err
+
+    try:
+        report = await run_scan(
+            _scanner_for(hass, entry),
+            deliveries,
+            hass.async_add_executor_job,
+            now=dt_util.now().replace(tzinfo=None),  # local time for file names
+            source=call.data["source"],
+            color=call.data["color"],
+            resolution=call.data["resolution"],
+            document_format=call.data["document_format"],
+            paper=call.data["paper"],
+            max_pages=call.data["max_pages"],
+        )
+    except EsclError as err:
+        raise ServiceValidationError(str(err)) from err
+    except ScanDeliveryError as err:
+        raise HomeAssistantError(str(err)) from err
+    except PrintHubError as err:
+        raise HomeAssistantError(f"The scan failed: {err}") from err
+
+    return {
+        "pages": report.pages,
+        "results": [{"destination": n, "kind": r.kind, "ok": r.ok, "detail": r.detail} for n, r in zip(wanted, report.results)],
+    }
+
+
+def _fingerprint_saver(hass: HomeAssistant, entry: ConfigEntry, name: str):
+    return lambda fingerprint: _remember_fingerprint(hass, entry, name, fingerprint)
+
+
 def async_register_services(hass: HomeAssistant) -> None:
     """Register the services once for the whole integration."""
 
     async def handle_print_file(call: ServiceCall) -> dict[str, Any]:
         return await _print_file(hass, call)
 
+    async def handle_scan(call: ServiceCall) -> dict[str, Any]:
+        return await _scan(hass, call)
+
     hass.services.async_register(
-        DOMAIN,
-        SERVICE_PRINT_FILE,
-        handle_print_file,
-        schema=PRINT_FILE_SCHEMA,
-        supports_response=SupportsResponse.OPTIONAL,
+        DOMAIN, SERVICE_PRINT_FILE, handle_print_file, schema=PRINT_FILE_SCHEMA, supports_response=SupportsResponse.OPTIONAL
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_SCAN, handle_scan, schema=SCAN_SCHEMA, supports_response=SupportsResponse.OPTIONAL
     )

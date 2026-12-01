@@ -106,29 +106,56 @@ class TranslationTests(unittest.TestCase):
         import re
 
         yaml_text = (_PKG / "services.yaml").read_text(encoding="utf-8")
-        yaml_fields = set(re.findall(r"^    (\w+):\s*$", yaml_text.split("  fields:")[1], re.M))
+        yaml_services: dict[str, set[str]] = {}
+        for service, body in re.findall(r"^(\w+):\n(.*?)(?=^\w+:|\Z)", yaml_text, re.M | re.S):
+            yaml_services[service] = set(re.findall(r"^    (\w+):\s*$", body, re.M))
         strings = _load(_PKG / "strings.json")
-        translated = set(strings["services"]["print_file"]["fields"])
         code = (_PKG / "services.py").read_text(encoding="utf-8")
-        schema_fields = set(re.findall(r'vol\.(?:Optional|Required)\("(\w+)"', code))
-        self.assertEqual(yaml_fields, translated)
-        self.assertEqual(yaml_fields, schema_fields)
-        for field in translated:
-            self.assertIn("name", strings["services"]["print_file"]["fields"][field])
-            self.assertIn("description", strings["services"]["print_file"]["fields"][field])
+        schemas = {
+            name.lower(): set(re.findall(r'vol\.(?:Optional|Required)\("(\w+)"', block))
+            for name, block in re.findall(r"^(\w+)_SCHEMA = vol\.Schema\(\n(.*?)\n\)\n", code, re.M | re.S)
+        }
+        self.assertEqual(set(yaml_services), {"print_file", "scan"})
+        self.assertEqual(set(schemas), set(yaml_services))
+        self.assertEqual(set(strings["services"]), set(yaml_services))
+        for service, fields in yaml_services.items():
+            translated = strings["services"][service]["fields"]
+            self.assertEqual(fields, set(translated), f"{service}: services.yaml vs translations")
+            self.assertEqual(fields, schemas[service], f"{service}: services.yaml vs the schema in services.py")
+            for field, texts in translated.items():
+                self.assertIn("name", texts, f"{service}.{field}")
+                self.assertIn("description", texts, f"{service}.{field}")
+            self.assertIn("name", strings["services"][service])
+            self.assertIn("description", strings["services"][service])
 
     def test_select_options_are_translated(self) -> None:
         import re
 
         yaml_text = (_PKG / "services.yaml").read_text(encoding="utf-8")
         selectors = _load(_PKG / "strings.json")["selector"]
-        for key in ("color_mode", "sides", "orientation"):
-            match = re.search(rf"translation_key: {key}\s+options:\n((?:[ ]+- \S+\n)+)", yaml_text)
-            self.assertIsNotNone(match, key)
-            options = re.findall(r"- (\S+)", match.group(1))
+        found = re.findall(r"translation_key: (\w+)\s+options:\n((?:[ ]+- \S+\n)+)", yaml_text)
+        self.assertGreaterEqual(len(found), 7)  # color_mode, sides, orientation + four scan selectors
+        for key, block in found:
+            options = re.findall(r"- (\S+)", block)
             self.assertTrue(options, key)
+            self.assertIn(key, selectors, f"no translation for the selector '{key}'")
             for option in options:
                 self.assertIn(option, selectors[key]["options"], f"{key}:{option}")
+
+    def test_scan_options_match_what_the_code_accepts(self) -> None:
+        """The choices offered in the UI must be exactly the ones the scan code accepts."""
+        import re
+
+        escl = importlib.import_module("print_hub.escl")
+        yaml_text = (_PKG / "services.yaml").read_text(encoding="utf-8")
+
+        def options(key):
+            return re.findall(r"- (\S+)", re.search(rf"translation_key: {key}\s+options:\n((?:[ ]+- \S+\n)+)", yaml_text).group(1))
+
+        self.assertEqual(set(options("scan_color")), set(escl.COLOR_MODES))
+        self.assertEqual(set(options("scan_format")), set(escl.FORMATS))
+        self.assertEqual(set(options("scan_paper")), set(escl.PAPER_SIZES))
+        self.assertEqual(set(options("scan_source")), set(escl.SOURCES))
 
     def test_service_exception_keys_exist(self) -> None:
         import re

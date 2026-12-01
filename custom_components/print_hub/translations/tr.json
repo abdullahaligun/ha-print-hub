@@ -130,6 +130,44 @@
     }
   },
   "services": {
+    "scan": {
+      "name": "Belge tara",
+      "description": "Yazıcının tarayıcısında bir sayfa tarar ve bir ya da daha fazla kayıtlı hedefe gönderir. Her hedef için ne olduğunu yanıt olarak döndürür.",
+      "fields": {
+        "device_id": {
+          "name": "Yazıcı",
+          "description": "Tarama yapılacak yazıcı. Tek yazıcı kuruluysa gerekmez."
+        },
+        "destinations": {
+          "name": "Hedefler",
+          "description": "Kayıtlı tarama hedeflerinin adları (entegrasyonun seçeneklerinden eklenir). Her biri taramayı alır."
+        },
+        "source": {
+          "name": "Giriş",
+          "description": "Cam yüzey (Platen) ya da varsa belge besleyici (Feeder)."
+        },
+        "color": {
+          "name": "Renk",
+          "description": "Renkli, gri tonlamalı ya da siyah-beyaz."
+        },
+        "resolution": {
+          "name": "Çözünürlük",
+          "description": "dpi cinsinden tarama çözünürlüğü. Tarayıcının sunduklarından biri olmalı (örneğin 150, 300 ya da 600)."
+        },
+        "document_format": {
+          "name": "Dosya türü",
+          "description": "PDF ya da JPEG."
+        },
+        "paper": {
+          "name": "Kağıt boyutu",
+          "description": "Taranacak alan."
+        },
+        "max_pages": {
+          "name": "Sayfa",
+          "description": "Belge besleyiciden alınacak en çok sayfa. Cam yüzeyden her zaman bir sayfa gelir."
+        }
+      }
+    },
     "print_file": {
       "name": "Dosya yazdır",
       "description": "Home Assistant'ın okumasına izin verilen bir klasörden PDF, JPEG veya PNG dosyası yazdırır.",
@@ -174,6 +212,34 @@
         "sftp": "SFTP"
       }
     },
+    "scan_source": {
+      "options": {
+        "Platen": "Cam yüzey",
+        "Feeder": "Belge besleyici"
+      }
+    },
+    "scan_color": {
+      "options": {
+        "color": "Renkli",
+        "grayscale": "Gri tonlamalı",
+        "blackwhite": "Siyah-beyaz"
+      }
+    },
+    "scan_format": {
+      "options": {
+        "pdf": "PDF",
+        "jpeg": "JPEG"
+      }
+    },
+    "scan_paper": {
+      "options": {
+        "a4": "A4",
+        "a5": "A5",
+        "a6": "A6",
+        "letter": "Letter",
+        "legal": "Legal"
+      }
+    },
     "color_mode": {
       "options": {
         "color": "Renkli",
@@ -197,6 +263,9 @@
   "exceptions": {
     "no_printer": {
       "message": "Bu çağrıya uyan bir Print Hub yazıcısı yok. Hedef olarak bir yazıcı seçin."
+    },
+    "unknown_destination": {
+      "message": "{name} adlı kayıtlı bir tarama hedefi yok. Mevcutlar: {available}."
     },
     "several_printers": {
       "message": "Birden fazla yazıcı yapılandırılmış. Hedef olarak birini seçin."

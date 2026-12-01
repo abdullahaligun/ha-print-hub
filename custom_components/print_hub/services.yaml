@@ -44,3 +44,67 @@ print_file:
       example: "Letter"
       selector:
         text:
+scan:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: print_hub
+    destinations:
+      required: true
+      example: "Home mail"
+      selector:
+        text:
+          multiple: true
+    source:
+      default: Platen
+      selector:
+        select:
+          translation_key: scan_source
+          options:
+            - Platen
+            - Feeder
+    color:
+      default: color
+      selector:
+        select:
+          translation_key: scan_color
+          options:
+            - color
+            - grayscale
+            - blackwhite
+    resolution:
+      default: 300
+      selector:
+        number:
+          min: 75
+          max: 1200
+          mode: box
+          unit_of_measurement: dpi
+    document_format:
+      default: pdf
+      selector:
+        select:
+          translation_key: scan_format
+          options:
+            - pdf
+            - jpeg
+    paper:
+      default: a4
+      selector:
+        select:
+          translation_key: scan_paper
+          options:
+            - a4
+            - a5
+            - a6
+            - letter
+            - legal
+    max_pages:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 50
+          mode: box

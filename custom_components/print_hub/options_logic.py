@@ -137,6 +137,22 @@ def remove_destination(destinations: dict[str, dict[str, Any]], name: str) -> di
     return {k: dict(v) for k, v in destinations.items() if k != name}
 
 
+def with_fingerprint(destinations: dict[str, dict[str, Any]], name: str, fingerprint: str) -> dict[str, dict[str, Any]] | None:
+    """Pin an SFTP server's fingerprint the first time it is seen.
+
+    Returns the updated destinations, or None when nothing should change: the
+    destination is gone, is not SFTP, or already has a fingerprint (a changed key is
+    refused by the upload itself; it is never overwritten here).
+    """
+    config = destinations.get(name)
+    if not config or config.get("type") != "sftp" or config.get("host_key_fingerprint") or not fingerprint:
+        return None
+    updated = {k: dict(v) for k, v in destinations.items()}
+    updated[name]["host_key_fingerprint"] = fingerprint
+    updated[name]["trust_on_first_use"] = False  # from now on the pinned key is what counts
+    return updated
+
+
 def summary(name: str, config: dict[str, Any]) -> str:
     """One line for a list: what it is and where it goes. Never contains a secret."""
     kind = config.get("type", "?")

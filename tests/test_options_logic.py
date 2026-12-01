@@ -143,6 +143,28 @@ class ListTests(unittest.TestCase):
         self.assertEqual(ol.get_destinations({"destinations": None}), {})
 
 
+class FingerprintTests(unittest.TestCase):
+    SFTP = {"type": "sftp", "host": "h", "username": "u", "password": "p", "trust_on_first_use": True}
+
+    def test_first_fingerprint_is_pinned_and_trust_on_first_use_is_switched_off(self) -> None:
+        start = {"NAS": dict(self.SFTP), "Other": {"type": "folder", "folder": "/a"}}
+        updated = ol.with_fingerprint(start, "NAS", "SHA256:abc")
+        self.assertEqual(updated["NAS"]["host_key_fingerprint"], "SHA256:abc")
+        self.assertFalse(updated["NAS"]["trust_on_first_use"])
+        self.assertEqual(updated["Other"], start["Other"])
+        self.assertNotIn("host_key_fingerprint", start["NAS"])  # the original is untouched
+
+    def test_an_existing_fingerprint_is_never_overwritten(self) -> None:
+        start = {"NAS": {**self.SFTP, "host_key_fingerprint": "SHA256:old"}}
+        self.assertIsNone(ol.with_fingerprint(start, "NAS", "SHA256:new"))
+
+    def test_other_cases_change_nothing(self) -> None:
+        folder = {"A": {"type": "folder", "folder": "/a"}}
+        self.assertIsNone(ol.with_fingerprint(folder, "A", "SHA256:x"))
+        self.assertIsNone(ol.with_fingerprint({}, "Gone", "SHA256:x"))
+        self.assertIsNone(ol.with_fingerprint({"NAS": dict(self.SFTP)}, "NAS", ""))
+
+
 class DisplayTests(unittest.TestCase):
     def test_form_defaults_hide_secrets_but_keep_file_references(self) -> None:
         shown = ol.form_defaults({"type": "sftp", "host": "h", "password": "s3cret", "private_key": "file:/run/key", "key_passphrase": "pp"})
