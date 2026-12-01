@@ -27,6 +27,7 @@ PRINTER_ATTRIBUTES = [
     "marker-colors",
     "marker-types",
     "marker-low-levels",
+    "document-format-supported",
 ]
 
 
@@ -58,6 +59,7 @@ class PrinterInfo:
     media_ready: tuple[str, ...]
     alerts: tuple[str, ...]
     markers: tuple[Marker, ...] = field(default_factory=tuple)
+    document_formats: tuple[str, ...] = field(default_factory=tuple)
 
     @property
     def has_problem(self) -> bool:
@@ -120,4 +122,5 @@ def parse_printer(attrs: dict[str, list[Value]]) -> PrinterInfo:
         media_ready=_strings(attrs, "media-ready"),
         alerts=_strings(attrs, "printer-alert-description"),
         markers=markers,
+        document_formats=_strings(attrs, "document-format-supported"),
     )

@@ -93,9 +93,11 @@ def encode_request(
     request_id: int = 1,
     requested_attributes: list[str] | None = None,
     operation_attributes: list[tuple[int, str, Value]] | None = None,
+    job_attributes: list[tuple[int, str, Value]] | None = None,
+    document: bytes = b"",
     user: str = "print-hub",
 ) -> bytes:
-    """Build an IPP 2.0 request (without a document body)."""
+    """Build an IPP 2.0 request. A document body, if given, follows the attributes."""
     out = bytearray(struct.pack(">BBHI", 2, 0, operation, request_id))
     out.append(TAG_OPERATION)
     out += _attr(TAG_CHARSET, "attributes-charset", b"utf-8")
@@ -106,8 +108,12 @@ def encode_request(
         out += _attr(tag, name, _encode_value(tag, value))
     for i, name in enumerate(requested_attributes or []):
         out += _attr(TAG_KEYWORD, "requested-attributes" if i == 0 else "", name.encode())
+    if job_attributes:
+        out.append(TAG_JOB)
+        for tag, name, value in job_attributes:
+            out += _attr(tag, name, _encode_value(tag, value))
     out.append(TAG_END)
-    return bytes(out)
+    return bytes(out) + document
 
 
 def _encode_value(tag: int, value: Value) -> bytes:
