@@ -64,6 +64,10 @@ To add your printer, open an issue with the diagnostics output once it is availa
 - A printer that supports IPP (most AirPrint / IPP Everywhere printers).
 - For scanning: a scanner or multifunction printer that supports eSCL / AirScan.
 
+## Languages
+
+English and Turkish (Türkçe). Home Assistant shows the language you set in your profile. Adding a language is a single text file and needs no coding; see [CONTRIBUTING.md](CONTRIBUTING.md). The tests check every language file against the English one, so a missing or extra text is reported automatically.
+
 ## Notes
 
 Home Assistant integrations must be written in Python, so this project is Python.

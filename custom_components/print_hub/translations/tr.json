@@ -1,0 +1,120 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Yazıcı ekle",
+        "description": "Yazıcının adresini girin. Kullanıcı adı ve şifreyi yalnızca yazıcı istiyorsa girin.",
+        "data": {
+          "host": "Sunucu adı veya IP adresi",
+          "port": "Bağlantı noktası",
+          "ssl": "TLS kullan (ipps)",
+          "verify_ssl": "TLS sertifikasını doğrula",
+          "username": "Kullanıcı adı (isteğe bağlı)",
+          "password": "Şifre (isteğe bağlı)"
+        },
+        "data_description": {
+          "port": "IPP genellikle 631 numaralı bağlantı noktasındadır. TLS kullanan yazıcılar çoğu zaman 443'te de yanıt verir.",
+          "verify_ssl": "Çoğu yazıcı kendinden imzalı sertifika kullanır, bu yüzden varsayılan olarak kapalıdır."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Yazıcıya ulaşılamadı ya da IPP yazıcısı olarak yanıt vermedi.",
+      "invalid_auth": "Yazıcı kullanıcı adını veya şifreyi reddetti.",
+      "unknown": "Beklenmeyen hata."
+    },
+    "abort": {
+      "already_configured": "Bu yazıcı zaten yapılandırılmış."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "state": {
+        "name": "Durum",
+        "state": {
+          "idle": "Boşta",
+          "processing": "Yazdırıyor",
+          "stopped": "Durdu",
+          "unknown": "Bilinmiyor"
+        }
+      },
+      "state_reasons": { "name": "Durum nedenleri" },
+      "state_message": { "name": "Durum mesajı" },
+      "queued_jobs": { "name": "Kuyruktaki işler" },
+      "alerts": { "name": "Uyarılar" },
+      "uptime": { "name": "Açık kalma süresi" },
+      "pages": { "name": "Yazdırılan sayfa" },
+      "media_ready": { "name": "Hazır kağıt" },
+      "firmware": { "name": "Ürün yazılımı" }
+    },
+    "binary_sensor": {
+      "accepting_jobs": { "name": "İş kabul ediyor" },
+      "problem": { "name": "Sorun" }
+    }
+  },
+  "services": {
+    "print_file": {
+      "name": "Dosya yazdır",
+      "description": "Home Assistant'ın okumasına izin verilen bir klasörden PDF, JPEG veya PNG dosyası yazdırır.",
+      "fields": {
+        "device_id": {
+          "name": "Yazıcı",
+          "description": "Yazdırılacak yazıcı. Tek yazıcı kuruluysa gerekmez."
+        },
+        "file": {
+          "name": "Dosya",
+          "description": "Dosyanın tam yolu. Klasör, allowlist_external_dirs içinde listelenmiş olmalıdır."
+        },
+        "copies": {
+          "name": "Kopya",
+          "description": "Kopya sayısı, 1 ile 99 arası."
+        },
+        "color_mode": {
+          "name": "Renk modu",
+          "description": "Renkli veya siyah-beyaz yazdırır. Boş bırakılırsa yazıcının varsayılanı kullanılır."
+        },
+        "sides": {
+          "name": "Yüzler",
+          "description": "Tek veya çift taraflı yazdırma. Boş bırakılırsa yazıcının varsayılanı kullanılır."
+        },
+        "orientation": {
+          "name": "Yön",
+          "description": "Dikey veya yatay. Boş bırakılırsa yazıcının varsayılanı kullanılır."
+        },
+        "job_name": {
+          "name": "İş adı",
+          "description": "Yazıcının kuyruğunda görünen ad."
+        }
+      }
+    }
+  },
+  "selector": {
+    "color_mode": {
+      "options": {
+        "color": "Renkli",
+        "monochrome": "Siyah-beyaz"
+      }
+    },
+    "sides": {
+      "options": {
+        "one-sided": "Tek taraflı",
+        "two-sided-long-edge": "Çift taraflı, uzun kenardan çevir",
+        "two-sided-short-edge": "Çift taraflı, kısa kenardan çevir"
+      }
+    },
+    "orientation": {
+      "options": {
+        "portrait": "Dikey",
+        "landscape": "Yatay"
+      }
+    }
+  },
+  "exceptions": {
+    "no_printer": {
+      "message": "Bu çağrıya uyan bir Print Hub yazıcısı yok. Hedef olarak bir yazıcı seçin."
+    },
+    "several_printers": {
+      "message": "Birden fazla yazıcı yapılandırılmış. Hedef olarak birini seçin."
+    }
+  }
+}

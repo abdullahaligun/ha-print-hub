@@ -26,6 +26,38 @@ class TranslationTests(unittest.TestCase):
     def test_english_matches_strings(self) -> None:
         self.assertEqual(_load(_PKG / "strings.json"), _load(_PKG / "translations" / "en.json"))
 
+    def test_every_language_file_matches_english(self) -> None:
+        """Any translations/<lang>.json, including ones added by contributors, is checked here."""
+        import re
+
+        def flatten(node, prefix=""):
+            if isinstance(node, dict):
+                for key, value in node.items():
+                    yield from flatten(value, f"{prefix}.{key}" if prefix else key)
+            else:
+                yield prefix, node
+
+        english = dict(flatten(_load(_PKG / "translations" / "en.json")))
+        placeholders = lambda text: sorted(re.findall(r"\{[^}]*\}", text))  # noqa: E731
+        files = sorted((_PKG / "translations").glob("*.json"))
+        self.assertGreaterEqual(len(files), 2, "expected at least English and Turkish")
+        for path in files:
+            with self.subTest(language=path.stem):
+                self.assertRegex(path.stem, r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$", "file name must be a language code, for example de or pt-BR")
+                data = dict(flatten(_load(path)))
+                self.assertEqual(sorted(set(english) - set(data)), [], "keys missing from the translation")
+                self.assertEqual(sorted(set(data) - set(english)), [], "keys that do not exist in English")
+                for key, value in data.items():
+                    self.assertIsInstance(value, str, key)
+                    self.assertTrue(value.strip(), f"empty text for {key}")
+                    self.assertEqual(placeholders(value), placeholders(english[key]), f"placeholders differ in {key}")
+
+    def test_turkish_is_really_translated(self) -> None:
+        tr = _load(_PKG / "translations" / "tr.json")
+        en = _load(_PKG / "translations" / "en.json")
+        self.assertNotEqual(tr["entity"]["sensor"]["state"]["name"], en["entity"]["sensor"]["state"]["name"])
+        self.assertNotEqual(tr["config"]["error"]["cannot_connect"], en["config"]["error"]["cannot_connect"])
+
     def test_every_sensor_has_a_name(self) -> None:
         entity = _load(_PKG / "strings.json")["entity"]
         for d in defs.SENSORS:
