@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from datetime import datetime
 from typing import Any
 
 from .ftp_upload import SECURITY as FTP_SECURITY
@@ -17,10 +18,10 @@ from .ftp_upload import FtpSettings
 from .mailer import MAX_RECIPIENTS, SECURITY as MAIL_SECURITY
 from .mailer import SmtpSettings, valid_address
 from .scan_flow import Delivery, email_delivery, folder_delivery, ftp_delivery, sftp_delivery
+from .secret_refs import SECRET_FIELDS, has_references, is_reference, resolve_config
 from .sftp_upload import SftpSettings
 
 DESTINATION_TYPES = ("folder", "email", "ftp", "sftp")
-SECRET_FIELDS = ("password", "private_key", "key_passphrase")
 DEFAULT_PORTS = {"email": 587, "ftp": 21, "sftp": 22}
 _NAME = re.compile(r"^[A-Za-z0-9 _-]{1,40}$")
 
@@ -89,10 +90,29 @@ def build_delivery(
     is_allowed: Callable[[str], bool],
     on_fingerprint: Callable[[str], None] | None = None,
 ) -> Delivery:
-    """Turn a stored destination into something run_scan can deliver to."""
+    """Turn a stored destination into something run_scan can deliver to.
+
+    Secret fields may be `file:` references. They are read only when the scan is sent
+    (inside the blocking `run`), so the secret is never held longer than needed.
+    """
     errors = validate_destination(config)
     if errors:
         raise ValueError("invalid destination: " + ", ".join(f"{k} ({v})" for k, v in errors.items()))
+    if not has_references(config):
+        return _build(config, is_allowed, on_fingerprint)
+
+    def run(pages: list[bytes], extension: str, now: datetime) -> str:
+        resolved = resolve_config(config, is_allowed)
+        return _build(resolved, is_allowed, on_fingerprint).run(pages, extension, now)
+
+    return Delivery(config["type"], run)
+
+
+def _build(
+    config: dict[str, Any],
+    is_allowed: Callable[[str], bool],
+    on_fingerprint: Callable[[str], None] | None,
+) -> Delivery:
     kind = config["type"]
     name = config.get("name") or None
 
@@ -143,5 +163,9 @@ def build_delivery(
 
 
 def redact(config: dict[str, Any]) -> dict[str, Any]:
-    """A copy that is safe to show or log: secrets replaced by '***'."""
-    return {k: ("***" if k in SECRET_FIELDS and v else v) for k, v in config.items()}
+    """A copy that is safe to show or log: secrets replaced by '***'.
+
+    A `file:` reference is only a path, not a secret, so it stays visible: that helps
+    people find a wrong path.
+    """
+    return {k: ("***" if k in SECRET_FIELDS and v and not is_reference(v) else v) for k, v in config.items()}

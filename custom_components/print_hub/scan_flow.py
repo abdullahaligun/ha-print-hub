@@ -18,13 +18,14 @@ from .ftp_upload import FtpSettings, UploadError
 from .ftp_upload import upload as ftp_upload
 from .mailer import MailError, SmtpSettings, build_message, send_message
 from .scanner import EsclClient
+from .secret_refs import SecretError
 from .sftp_upload import SftpSettings
 from .sftp_upload import upload as sftp_upload
 
 RunBlocking = Callable[..., Awaitable[Any]]
 EXTENSIONS = {"pdf": "pdf", "jpeg": "jpg"}
 MIME = {"pdf": "application/pdf", "jpg": "image/jpeg"}
-USER_ERRORS = (DestinationError, MailError, UploadError)
+USER_ERRORS = (DestinationError, MailError, UploadError, SecretError)
 
 
 class ScanDeliveryError(Exception):
