@@ -43,6 +43,43 @@ class TranslationTests(unittest.TestCase):
         for key in ("cannot_connect", "invalid_auth", "unknown"):
             self.assertIn(key, errors)
 
+    def test_service_fields_agree_everywhere(self) -> None:
+        """services.yaml, the translations and the voluptuous schema must list the same fields."""
+        import re
+
+        yaml_text = (_PKG / "services.yaml").read_text(encoding="utf-8")
+        yaml_fields = set(re.findall(r"^    (\w+):\s*$", yaml_text.split("  fields:")[1], re.M))
+        strings = _load(_PKG / "strings.json")
+        translated = set(strings["services"]["print_file"]["fields"])
+        code = (_PKG / "services.py").read_text(encoding="utf-8")
+        schema_fields = set(re.findall(r'vol\.(?:Optional|Required)\("(\w+)"', code)) - {"device_id"}
+        self.assertEqual(yaml_fields, translated)
+        self.assertEqual(yaml_fields, schema_fields)
+        for field in translated:
+            self.assertIn("name", strings["services"]["print_file"]["fields"][field])
+            self.assertIn("description", strings["services"]["print_file"]["fields"][field])
+
+    def test_select_options_are_translated(self) -> None:
+        import re
+
+        yaml_text = (_PKG / "services.yaml").read_text(encoding="utf-8")
+        selectors = _load(_PKG / "strings.json")["selector"]
+        for key in ("color_mode", "sides", "orientation"):
+            match = re.search(rf"translation_key: {key}\s+options:\n((?:[ ]+- \S+\n)+)", yaml_text)
+            self.assertIsNotNone(match, key)
+            options = re.findall(r"- (\S+)", match.group(1))
+            self.assertTrue(options, key)
+            for option in options:
+                self.assertIn(option, selectors[key]["options"], f"{key}:{option}")
+
+    def test_service_exception_keys_exist(self) -> None:
+        import re
+
+        code = (_PKG / "services.py").read_text(encoding="utf-8")
+        used = set(re.findall(r'translation_key="(\w+)"', code)) | set(re.findall(r'"(no_printer|several_printers)"', code))
+        known = set(_load(_PKG / "strings.json")["exceptions"])
+        self.assertTrue(used <= known, used - known)
+
     def test_all_python_files_parse(self) -> None:
         for f in _PKG.glob("*.py"):
             ast.parse(f.read_text(encoding="utf-8"), filename=str(f))

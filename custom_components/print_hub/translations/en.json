@@ -51,5 +51,66 @@
       "accepting_jobs": { "name": "Accepting jobs" },
       "problem": { "name": "Problem" }
     }
+  },
+  "services": {
+    "print_file": {
+      "name": "Print a file",
+      "description": "Prints a PDF, JPEG or PNG file from a folder Home Assistant is allowed to read.",
+      "fields": {
+        "file": {
+          "name": "File",
+          "description": "Full path of the file. The folder must be listed in allowlist_external_dirs."
+        },
+        "copies": {
+          "name": "Copies",
+          "description": "Number of copies, from 1 to 99."
+        },
+        "color_mode": {
+          "name": "Colour mode",
+          "description": "Print in colour or in black and white. Leave empty for the printer's default."
+        },
+        "sides": {
+          "name": "Sides",
+          "description": "One-sided or two-sided printing. Leave empty for the printer's default."
+        },
+        "orientation": {
+          "name": "Orientation",
+          "description": "Portrait or landscape. Leave empty for the printer's default."
+        },
+        "job_name": {
+          "name": "Job name",
+          "description": "Name shown in the printer's queue."
+        }
+      }
+    }
+  },
+  "selector": {
+    "color_mode": {
+      "options": {
+        "color": "Colour",
+        "monochrome": "Black and white"
+      }
+    },
+    "sides": {
+      "options": {
+        "one-sided": "One-sided",
+        "two-sided-long-edge": "Two-sided, flip on long edge",
+        "two-sided-short-edge": "Two-sided, flip on short edge"
+      }
+    },
+    "orientation": {
+      "options": {
+        "portrait": "Portrait",
+        "landscape": "Landscape"
+      }
+    }
+  },
+  "exceptions": {
+    "no_printer": {
+      "message": "No Print Hub printer matches this call. Choose a printer as the target."
+    },
+    "several_printers": {
+      "message": "More than one printer is configured. Choose one as the target."
+    }
   }
 }

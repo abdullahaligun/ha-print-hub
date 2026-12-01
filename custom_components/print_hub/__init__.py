@@ -1,19 +1,30 @@
-"""HA Print Hub: sensors for 2D network printers (printing, scanning and a virtual printer come later)."""
+"""HA Print Hub: sensors and printing for 2D network printers (scanning and a virtual printer come later)."""
 
 from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.typing import ConfigType
 
-from .const import CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL
+from .const import CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL, DOMAIN
 from .coordinator import PrintHubCoordinator
+from .services import async_register_services
 from .validation import build_client
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
 type PrintHubConfigEntry = ConfigEntry[PrintHubCoordinator]
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the services; they are not tied to one config entry."""
+    async_register_services(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PrintHubConfigEntry) -> bool:

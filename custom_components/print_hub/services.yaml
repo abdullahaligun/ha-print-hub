@@ -1,0 +1,43 @@
+print_file:
+  target:
+    device:
+      integration: print_hub
+  fields:
+    file:
+      required: true
+      example: "/config/www/letter.pdf"
+      selector:
+        text:
+    copies:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 99
+          mode: box
+    color_mode:
+      selector:
+        select:
+          translation_key: color_mode
+          options:
+            - color
+            - monochrome
+    sides:
+      selector:
+        select:
+          translation_key: sides
+          options:
+            - one-sided
+            - two-sided-long-edge
+            - two-sided-short-edge
+    orientation:
+      selector:
+        select:
+          translation_key: orientation
+          options:
+            - portrait
+            - landscape
+    job_name:
+      example: "Letter"
+      selector:
+        text:
