@@ -7,6 +7,6 @@
   "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/abdullahaligun/ha-print-hub/issues",
-  "requirements": [],
+  "requirements": ["pypdfium2==5.15.2"],
   "version": "0.0.1"
 }
