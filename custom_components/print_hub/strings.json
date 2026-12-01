@@ -60,7 +60,22 @@
         "menu_options": {
           "add_destination": "Add a destination",
           "edit_destination": "Change a destination",
-          "remove_destination": "Remove a destination"
+          "remove_destination": "Remove a destination",
+          "settings": "Printer settings"
+        }
+      },
+      "settings": {
+        "title": "Printer settings",
+        "description": "Settings for printing from the dashboard and for scanning.",
+        "data": {
+          "print_admin_only": "Only administrators may print from the dashboard",
+          "scan_port": "Scanner port",
+          "scan_ssl": "Use TLS for scanning"
+        },
+        "data_description": {
+          "print_admin_only": "When off, every signed-in Home Assistant user can print.",
+          "scan_port": "Most scanners answer on 443 with TLS; some use 80 without TLS.",
+          "scan_ssl": "Turn this off together with port 80 for scanners that do not use TLS."
         }
       },
       "add_destination": {

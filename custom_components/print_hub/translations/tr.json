@@ -60,7 +60,22 @@
         "menu_options": {
           "add_destination": "Hedef ekle",
           "edit_destination": "Hedefi değiştir",
-          "remove_destination": "Hedefi kaldır"
+          "remove_destination": "Hedefi kaldır",
+          "settings": "Yazıcı ayarları"
+        }
+      },
+      "settings": {
+        "title": "Yazıcı ayarları",
+        "description": "Panelden yazdırma ve tarama için ayarlar.",
+        "data": {
+          "print_admin_only": "Panelden yalnızca yöneticiler yazdırabilsin",
+          "scan_port": "Tarayıcı bağlantı noktası",
+          "scan_ssl": "Taramada TLS kullan"
+        },
+        "data_description": {
+          "print_admin_only": "Kapalıyken giriş yapmış her Home Assistant kullanıcısı yazdırabilir.",
+          "scan_port": "Çoğu tarayıcı 443'te TLS ile yanıt verir; bazıları TLS'siz 80'i kullanır.",
+          "scan_ssl": "TLS kullanmayan tarayıcılar için bunu 80 numaralı bağlantı noktasıyla birlikte kapatın."
         }
       },
       "add_destination": {

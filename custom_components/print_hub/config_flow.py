@@ -33,6 +33,9 @@ from .const import (
     DEFAULT_SSL,
     DEFAULT_VERIFY_SSL,
     DOMAIN,
+    OPTION_ADMIN_ONLY,
+    OPTION_SCAN_PORT,
+    OPTION_SCAN_SSL,
 )
 from .destination_config import DESTINATION_TYPES, valid_destination_name
 from .options_logic import (
@@ -42,8 +45,10 @@ from .options_logic import (
     form_defaults,
     get_destinations,
     prepare,
+    prepare_settings,
     remove_destination,
     select_options,
+    settings_values,
     summary,
     update_destination,
 )
@@ -139,7 +144,26 @@ class PrintHubOptionsFlow(OptionsFlow):
         options = ["add_destination"]
         if self._destinations():
             options += ["edit_destination", "remove_destination"]
+        options.append("settings")
         return self.async_show_menu(step_id="init", menu_options=options)
+
+    # -- printer-wide settings -------------------------------------------
+    async def async_step_settings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
+        values = settings_values(dict(self.config_entry.options))
+        if user_input is not None:
+            saved, errors = prepare_settings(user_input)
+            if not errors:
+                return self.async_create_entry(data={**self.config_entry.options, **saved})
+            values = {**values, **user_input}
+        schema = vol.Schema(
+            {
+                vol.Required(OPTION_ADMIN_ONLY, default=bool(values[OPTION_ADMIN_ONLY])): bool,
+                vol.Required(OPTION_SCAN_PORT, default=int(values[OPTION_SCAN_PORT])): int,
+                vol.Required(OPTION_SCAN_SSL, default=bool(values[OPTION_SCAN_SSL])): bool,
+            }
+        )
+        return self.async_show_form(step_id="settings", data_schema=schema, errors=errors)
 
     # -- add -------------------------------------------------------------
     async def async_step_add_destination(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

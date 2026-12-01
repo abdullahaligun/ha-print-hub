@@ -67,7 +67,7 @@ class TranslationTests(unittest.TestCase):
         data = options["step"]["destination"]["data"]
         for field in ol.all_field_names():
             self.assertIn(field, data, f"no label for the field '{field}'")
-        for menu in ("add_destination", "edit_destination", "remove_destination"):
+        for menu in ("add_destination", "edit_destination", "remove_destination", "settings"):
             self.assertIn(menu, options["step"]["init"]["menu_options"])
             self.assertIn(menu, options["step"], f"no step text for {menu}")
         self.assertIn("destination", options["step"])

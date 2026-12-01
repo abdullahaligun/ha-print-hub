@@ -15,7 +15,17 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 
 from .client import PrintHubError
-from .const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME, CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL, DOMAIN
+from .const import (
+    CONF_HOST,
+    CONF_PASSWORD,
+    CONF_USERNAME,
+    CONF_VERIFY_SSL,
+    DEFAULT_SCAN_PORT,
+    DEFAULT_VERIFY_SSL,
+    DOMAIN,
+    OPTION_SCAN_PORT,
+    OPTION_SCAN_SSL,
+)
 from .destination_config import build_delivery
 from .escl import COLOR_MODES as SCAN_COLORS
 from .escl import FORMATS, PAPER_SIZES, SOURCE_KEYS, EsclError
@@ -28,9 +38,6 @@ from .scanner import EsclClient
 
 SERVICE_PRINT_FILE = "print_file"
 SERVICE_SCAN = "scan"
-DEFAULT_SCAN_PORT = 443  # most scanners serve eSCL over TLS; 80 is common too
-OPTION_SCAN_PORT = "scan_port"
-OPTION_SCAN_SSL = "scan_ssl"
 
 PRINT_FILE_SCHEMA = vol.Schema(
     {

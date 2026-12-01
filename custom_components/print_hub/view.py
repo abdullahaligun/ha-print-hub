@@ -15,12 +15,11 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
 from .client import PrintHubAuthError, PrintHubConnectionError, PrintHubError
-from .const import DOMAIN
+from .const import DOMAIN, OPTION_ADMIN_ONLY
 from .print_flow import PrintFileError
 from .services import print_data
 from .upload import UploadRequestError, parse_length, parse_print_request, read_limited
 
-OPTION_ADMIN_ONLY = "print_admin_only"
 MAX_PARALLEL_UPLOADS = 2  # each upload can be 25 MB in memory; this bounds the total
 
 

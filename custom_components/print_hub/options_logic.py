@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .const import DEFAULT_SCAN_PORT, OPTION_ADMIN_ONLY, OPTION_SCAN_PORT, OPTION_SCAN_SSL
 from .destination_config import DEFAULT_PORTS, valid_destination_name, validate_destination
 from .secret_refs import SECRET_FIELDS
 
@@ -69,6 +70,35 @@ def all_field_names() -> list[str]:
             if field not in seen:
                 seen.append(field)
     return seen
+
+
+SETTINGS_DEFAULTS: dict[str, Any] = {
+    OPTION_ADMIN_ONLY: False,
+    OPTION_SCAN_PORT: DEFAULT_SCAN_PORT,
+    OPTION_SCAN_SSL: True,
+}
+
+
+def settings_values(options: dict[str, Any]) -> dict[str, Any]:
+    """The printer-wide settings, with defaults for anything not saved yet."""
+    return {key: options.get(key, default) for key, default in SETTINGS_DEFAULTS.items()}
+
+
+def prepare_settings(submitted: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
+    """Check the settings form. Returns the values to save and the errors (field -> key)."""
+    errors: dict[str, str] = {}
+    try:
+        port = int(submitted.get(OPTION_SCAN_PORT, DEFAULT_SCAN_PORT))
+    except (TypeError, ValueError):
+        port = 0
+    if not 1 <= port <= 65535:
+        errors[OPTION_SCAN_PORT] = "invalid_port"
+    values = {
+        OPTION_ADMIN_ONLY: bool(submitted.get(OPTION_ADMIN_ONLY, False)),
+        OPTION_SCAN_PORT: port,
+        OPTION_SCAN_SSL: bool(submitted.get(OPTION_SCAN_SSL, True)),
+    }
+    return values, errors
 
 
 def get_destinations(options: dict[str, Any]) -> dict[str, dict[str, Any]]:

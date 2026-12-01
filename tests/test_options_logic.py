@@ -143,6 +143,35 @@ class ListTests(unittest.TestCase):
         self.assertEqual(ol.get_destinations({"destinations": None}), {})
 
 
+class SettingsTests(unittest.TestCase):
+    def test_defaults_when_nothing_is_saved(self) -> None:
+        self.assertEqual(ol.settings_values({}), {"print_admin_only": False, "scan_port": 443, "scan_ssl": True})
+
+    def test_saved_values_win(self) -> None:
+        got = ol.settings_values({"print_admin_only": True, "scan_port": 80, "scan_ssl": False, "destinations": {}})
+        self.assertEqual(got, {"print_admin_only": True, "scan_port": 80, "scan_ssl": False})
+
+    def test_prepare_valid(self) -> None:
+        values, errors = ol.prepare_settings({"print_admin_only": True, "scan_port": "8080", "scan_ssl": False})
+        self.assertEqual(errors, {})
+        self.assertEqual(values, {"print_admin_only": True, "scan_port": 8080, "scan_ssl": False})
+
+    def test_prepare_bad_ports(self) -> None:
+        for bad in (0, 65536, -1, "abc", None, "1.5"):
+            _, errors = ol.prepare_settings({"scan_port": bad})
+            self.assertEqual(errors, {"scan_port": "invalid_port"}, bad)
+
+    def test_the_option_keys_are_the_ones_the_code_reads(self) -> None:
+        """The view and the scan service read these exact keys; a typo would silently do nothing."""
+        view = (_PKG / "view.py").read_text(encoding="utf-8")
+        services = (_PKG / "services.py").read_text(encoding="utf-8")
+        self.assertIn("OPTION_ADMIN_ONLY", view)
+        self.assertIn("OPTION_SCAN_PORT", services)
+        self.assertIn("OPTION_SCAN_SSL", services)
+        const = importlib.import_module("print_hub.const")
+        self.assertEqual(set(ol.SETTINGS_DEFAULTS), {const.OPTION_ADMIN_ONLY, const.OPTION_SCAN_PORT, const.OPTION_SCAN_SSL})
+
+
 class FingerprintTests(unittest.TestCase):
     SFTP = {"type": "sftp", "host": "h", "username": "u", "password": "p", "trust_on_first_use": True}
 

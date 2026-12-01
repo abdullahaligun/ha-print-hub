@@ -13,6 +13,12 @@ DEFAULT_PORT = 631
 DEFAULT_SSL = False
 DEFAULT_VERIFY_SSL = False
 
+# Printer-wide settings kept in the config entry's options
+OPTION_ADMIN_ONLY = "print_admin_only"  # only Home Assistant administrators may print from the card
+OPTION_SCAN_PORT = "scan_port"
+OPTION_SCAN_SSL = "scan_ssl"
+DEFAULT_SCAN_PORT = 443  # most scanners serve eSCL over TLS; 80 is common too
+
 ERROR_CANNOT_CONNECT = "cannot_connect"
 ERROR_INVALID_AUTH = "invalid_auth"
 ERROR_UNKNOWN = "unknown"
