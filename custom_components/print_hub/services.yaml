@@ -58,13 +58,13 @@ scan:
         text:
           multiple: true
     source:
-      default: Platen
+      default: platen
       selector:
         select:
           translation_key: scan_source
           options:
-            - Platen
-            - Feeder
+            - platen
+            - feeder
     color:
       default: color
       selector:

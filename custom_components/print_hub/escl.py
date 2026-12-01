@@ -24,6 +24,8 @@ PAPER_SIZES = {
     "legal": (2550, 4200),
 }
 SOURCES = ("Platen", "Feeder")
+# Home Assistant translation keys must be lower case, so the service uses these keys.
+SOURCE_KEYS = {"platen": "Platen", "feeder": "Feeder"}
 
 
 class EsclError(ValueError):

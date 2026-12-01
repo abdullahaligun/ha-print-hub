@@ -144,7 +144,7 @@
         },
         "source": {
           "name": "Input",
-          "description": "Flatbed glass (Platen) or document feeder (Feeder), if the scanner has one."
+          "description": "Flatbed glass or document feeder, if the scanner has one."
         },
         "color": {
           "name": "Colour",
@@ -214,8 +214,8 @@
     },
     "scan_source": {
       "options": {
-        "Platen": "Flatbed glass",
-        "Feeder": "Document feeder"
+        "platen": "Flatbed glass",
+        "feeder": "Document feeder"
       }
     },
     "scan_color": {

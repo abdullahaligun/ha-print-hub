@@ -155,7 +155,19 @@ class TranslationTests(unittest.TestCase):
         self.assertEqual(set(options("scan_color")), set(escl.COLOR_MODES))
         self.assertEqual(set(options("scan_format")), set(escl.FORMATS))
         self.assertEqual(set(options("scan_paper")), set(escl.PAPER_SIZES))
-        self.assertEqual(set(options("scan_source")), set(escl.SOURCES))
+        self.assertEqual(set(options("scan_source")), set(escl.SOURCE_KEYS))
+        self.assertEqual(set(escl.SOURCE_KEYS.values()), set(escl.SOURCES))
+
+    def test_every_translation_key_is_valid_for_home_assistant(self) -> None:
+        """hassfest only accepts [a-z0-9-_] (no leading or trailing - or _) as keys of selector options."""
+        import re
+
+        valid = re.compile(r"^[a-z0-9]+([a-z0-9_-]*[a-z0-9])?$")
+        for path in [_PKG / "strings.json", *(_PKG / "translations").glob("*.json")]:
+            selector = _load(path)["selector"]
+            for name, block in selector.items():
+                for option in block["options"]:
+                    self.assertRegex(option, valid, f"{path.name}: selector.{name}.options.{option}")
 
     def test_service_exception_keys_exist(self) -> None:
         import re

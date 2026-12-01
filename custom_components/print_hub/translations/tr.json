@@ -144,7 +144,7 @@
         },
         "source": {
           "name": "Giriş",
-          "description": "Cam yüzey (Platen) ya da varsa belge besleyici (Feeder)."
+          "description": "Cam yüzey ya da varsa belge besleyici."
         },
         "color": {
           "name": "Renk",
@@ -214,8 +214,8 @@
     },
     "scan_source": {
       "options": {
-        "Platen": "Cam yüzey",
-        "Feeder": "Belge besleyici"
+        "platen": "Cam yüzey",
+        "feeder": "Belge besleyici"
       }
     },
     "scan_color": {

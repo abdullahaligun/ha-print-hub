@@ -18,7 +18,7 @@ from .client import PrintHubError
 from .const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME, CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL, DOMAIN
 from .destination_config import build_delivery
 from .escl import COLOR_MODES as SCAN_COLORS
-from .escl import FORMATS, PAPER_SIZES, SOURCES, EsclError
+from .escl import FORMATS, PAPER_SIZES, SOURCE_KEYS, EsclError
 from .files import read_document
 from .options_logic import OPTION_KEY, get_destinations, with_fingerprint
 from .print_flow import PrintFileError, print_bytes
@@ -48,7 +48,7 @@ SCAN_SCHEMA = vol.Schema(
     {
         vol.Optional("device_id"): vol.All(cv.ensure_list, [cv.string]),
         vol.Required("destinations"): vol.All(cv.ensure_list, [cv.string], vol.Length(min=1)),
-        vol.Optional("source", default="Platen"): vol.In(SOURCES),
+        vol.Optional("source", default="platen"): vol.In(tuple(SOURCE_KEYS)),
         vol.Optional("color", default="color"): vol.In(tuple(SCAN_COLORS)),
         vol.Optional("resolution", default=300): vol.All(vol.Coerce(int), vol.Range(min=75, max=1200)),
         vol.Optional("document_format", default="pdf"): vol.In(tuple(FORMATS)),
@@ -170,7 +170,7 @@ async def _scan(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
             deliveries,
             hass.async_add_executor_job,
             now=dt_util.now().replace(tzinfo=None),  # local time for file names
-            source=call.data["source"],
+            source=SOURCE_KEYS[call.data["source"]],
             color=call.data["color"],
             resolution=call.data["resolution"],
             document_format=call.data["document_format"],
