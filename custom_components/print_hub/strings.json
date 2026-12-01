@@ -3,11 +3,25 @@
     "step": {
       "user": {
         "title": "Add a printer",
+        "description": "Enter the printer's address. Enter a user name and password only if the printer asks for them.",
         "data": {
-          "host": "Host",
-          "port": "Port"
+          "host": "Host or IP address",
+          "port": "Port",
+          "ssl": "Use TLS (ipps)",
+          "verify_ssl": "Verify the TLS certificate",
+          "username": "User name (optional)",
+          "password": "Password (optional)"
+        },
+        "data_description": {
+          "port": "IPP is usually on 631. Printers that use TLS often also answer on 443.",
+          "verify_ssl": "Most printers use a self-signed certificate, so this is off by default."
         }
       }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the printer, or it did not answer as an IPP printer.",
+      "invalid_auth": "The printer refused the user name or password.",
+      "unknown": "Unexpected error."
     },
     "abort": {
       "already_configured": "This printer is already configured."
