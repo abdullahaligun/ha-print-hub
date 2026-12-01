@@ -21,6 +21,13 @@ OPTION_SCAN_PORT = "scan_port"
 OPTION_SCAN_SSL = "scan_ssl"
 DEFAULT_SCAN_PORT = 443  # most scanners serve eSCL over TLS; 80 is common too
 
+# The virtual printer (see docs/virtual-printer.md). Off by default; nobody is allowed until networks are listed.
+OPTION_VIRTUAL_ENABLED = "virtual_enabled"
+OPTION_VIRTUAL_BIND = "virtual_bind"
+OPTION_VIRTUAL_PORT = "virtual_port"
+OPTION_VIRTUAL_NETWORKS = "virtual_networks"
+DEFAULT_VIRTUAL_PORT = 8631
+
 ERROR_CANNOT_CONNECT = "cannot_connect"
 ERROR_INVALID_AUTH = "invalid_auth"
 ERROR_UNKNOWN = "unknown"
