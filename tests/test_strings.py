@@ -97,6 +97,12 @@ class TranslationTests(unittest.TestCase):
         for d in defs.BINARY_SENSORS:
             self.assertIn("name", entity["binary_sensor"].get(d.key, {}), d.key)
 
+    def test_ink_color_names_are_translated(self) -> None:
+        for path in [_PKG / "strings.json", *(_PKG / "translations").glob("*.json")]:
+            sensor = _load(path)["entity"]["sensor"]
+            for color in defs.INK_COLORS:
+                self.assertIn("name", sensor.get(f"ink_{color}", {}), f"{path.name}: ink_{color}")
+
     def test_enum_states_are_translated(self) -> None:
         state = _load(_PKG / "strings.json")["entity"]["sensor"]["state"]["state"]
         for option in defs.STATES:

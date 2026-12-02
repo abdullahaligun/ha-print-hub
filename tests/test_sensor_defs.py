@@ -87,6 +87,18 @@ class SensorTests(unittest.TestCase):
         self.assertEqual(defs.marker_name(INFO, 1), "color")
         self.assertEqual(defs.marker_name(INFO, 5), "Ink 6")
 
+    def test_ink_colors_get_a_translated_name(self) -> None:
+        info = model.parse_printer({"marker-names": ["cyan ink", "magenta ink", "yellow ink", "black ink", "Waste"]})
+        self.assertEqual([defs.marker_color_key(info, i) for i in range(5)], ["cyan", "magenta", "yellow", "black", None])
+        self.assertIsNone(defs.marker_color_key(info, 9))
+        # a colour only in marker-colors still counts, and "blackberry" does not
+        info2 = model.parse_printer({"marker-names": ["Tank 1", "blackberry"], "marker-colors": ["#00FFFF", "none"]})
+        self.assertIsNone(defs.marker_color_key(info2, 1))
+
+    def test_page_counter_is_optional(self) -> None:
+        optional = [d.key for d in defs.SENSORS if d.optional]
+        self.assertEqual(optional, ["pages"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -74,6 +74,35 @@ class ParsePrinterTests(unittest.TestCase):
         self.assertTrue(model.parse_printer({"printer-alert-description": ["Ink low"]}).has_problem)
         self.assertFalse(model.parse_printer({"printer-state-reasons": ["none"]}).has_problem)
 
+    def test_genuine_cartridge_notices_are_not_problems(self) -> None:
+        """A real HP Smart Tank sends eight 'genuineHP' entries with severity=other."""
+        info = model.parse_printer(
+            {
+                "printer-alert": ["code=unknown;severity=other;group=other"] * 8,
+                "printer-alert-description": ["genuineHP"] * 8,
+                "printer-state-reasons": ["none"],
+            }
+        )
+        self.assertEqual(info.alerts, ())
+        self.assertEqual(len(info.notices), 8)
+        self.assertFalse(info.has_problem)
+
+    def test_severe_alerts_count(self) -> None:
+        info = model.parse_printer(
+            {
+                "printer-alert": ["code=inkLow;severity=warning;group=other", "code=unknown;severity=other;group=other"],
+                "printer-alert-description": ["Ink low", "genuineHP"],
+            }
+        )
+        self.assertEqual(info.alerts, ("Ink low",))
+        self.assertEqual(info.notices, ("genuineHP",))
+        self.assertTrue(info.has_problem)
+
+    def test_alerts_without_severity_still_count(self) -> None:
+        """Nothing says it is harmless, so it stays an alert (also when the lists do not line up)."""
+        info = model.parse_printer({"printer-alert-description": ["Door open"], "printer-alert": ["a", "b"]})
+        self.assertEqual(info.alerts, ("Door open",))
+
     def test_negative_uptime_is_none(self) -> None:
         self.assertIsNone(model.parse_printer({"printer-up-time": [-1]}).uptime_s)
 

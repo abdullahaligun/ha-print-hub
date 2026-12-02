@@ -15,7 +15,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .coordinator import PrintHubCoordinator
 from .entity import PrintHubEntity
-from .sensor_defs import SENSORS, SensorDef, marker_key, marker_name, marker_value
+from .sensor_defs import SENSORS, SensorDef, marker_color_key, marker_key, marker_name, marker_value
 
 
 def _description(d: SensorDef) -> SensorEntityDescription:
@@ -34,19 +34,28 @@ def _description(d: SensorDef) -> SensorEntityDescription:
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     """Create the sensors, and an ink sensor for every tank the printer reports."""
     coordinator: PrintHubCoordinator = entry.runtime_data
-    async_add_entities(PrintHubSensor(coordinator, d) for d in SENSORS)
-
+    known_optional: set[str] = set()
     known_markers: set[int] = set()
 
-    def _add_new_markers() -> None:
-        count = len(coordinator.data.markers) if coordinator.data else 0
+    def _add_new() -> None:
+        data = coordinator.data
+        new_sensors = [
+            d
+            for d in SENSORS
+            if d.key not in known_optional and (not d.optional or (data is not None and d.value(data) is not None))
+        ]
+        known_optional.update(d.key for d in new_sensors)
+        if new_sensors:
+            async_add_entities(PrintHubSensor(coordinator, d) for d in new_sensors)
+
+        count = len(data.markers) if data else 0
         new = [i for i in range(count) if i not in known_markers]
         if new:
             known_markers.update(new)
             async_add_entities(PrintHubInkSensor(coordinator, i) for i in new)
 
-    _add_new_markers()
-    entry.async_on_unload(coordinator.async_add_listener(_add_new_markers))
+    _add_new()
+    entry.async_on_unload(coordinator.async_add_listener(_add_new))
 
 
 class PrintHubSensor(PrintHubEntity, SensorEntity):
@@ -72,7 +81,11 @@ class PrintHubInkSensor(PrintHubEntity, SensorEntity):
     def __init__(self, coordinator: PrintHubCoordinator, index: int) -> None:
         super().__init__(coordinator, marker_key(index))
         self._index = index
-        self._attr_name = marker_name(coordinator.data, index)
+        color = marker_color_key(coordinator.data, index)
+        if color:
+            self._attr_translation_key = f"ink_{color}"  # a translated name, see strings.json
+        else:
+            self._attr_name = marker_name(coordinator.data, index)
 
     @property
     def native_value(self) -> int | None:

@@ -45,7 +45,11 @@
       "uptime": { "name": "Uptime" },
       "pages": { "name": "Pages printed" },
       "media_ready": { "name": "Paper ready" },
-      "firmware": { "name": "Firmware" }
+      "firmware": { "name": "Firmware" },
+      "ink_cyan": { "name": "Cyan ink" },
+      "ink_magenta": { "name": "Magenta ink" },
+      "ink_yellow": { "name": "Yellow ink" },
+      "ink_black": { "name": "Black ink" }
     },
     "binary_sensor": {
       "accepting_jobs": { "name": "Accepting jobs" },

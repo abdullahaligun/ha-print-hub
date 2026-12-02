@@ -6,6 +6,7 @@ platform files turn these descriptions into real entities.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -25,6 +26,7 @@ class SensorDef:
     category: str | None = None  # "diagnostic" or None
     icon: str | None = None
     options: tuple[str, ...] | None = None  # for enum sensors
+    optional: bool = False  # only created once the printer reports a value
 
 
 @dataclass(frozen=True)
@@ -64,7 +66,13 @@ SENSORS: tuple[SensorDef, ...] = (
     SensorDef("queued_jobs", lambda i: i.queued_jobs, state_class="measurement", icon="mdi:format-list-numbered"),
     SensorDef("alerts", lambda i: len(i.alerts), state_class="measurement", icon="mdi:alert-outline"),
     SensorDef("uptime", lambda i: i.uptime_s, unit="s", device_class="duration", state_class="measurement", category="diagnostic"),
-    SensorDef("pages", lambda i: i.pages, state_class="total_increasing", icon="mdi:file-document-multiple-outline"),
+    SensorDef(
+        "pages",
+        lambda i: i.pages,
+        state_class="total_increasing",
+        icon="mdi:file-document-multiple-outline",
+        optional=True,  # many printers (for example HP Smart Tank) never report a page count
+    ),
     SensorDef("media_ready", _media, category="diagnostic", icon="mdi:file-outline"),
     SensorDef("firmware", lambda i: i.firmware, category="diagnostic", icon="mdi:chip"),
 )
@@ -83,6 +91,25 @@ def marker_key(index: int) -> str:
 def marker_value(info: PrinterInfo, index: int) -> int | None:
     """Ink level in percent, or None when the printer does not report it."""
     return info.markers[index].level if 0 <= index < len(info.markers) else None
+
+
+INK_COLORS = ("cyan", "magenta", "yellow", "black")
+
+
+def marker_color_key(info: PrinterInfo, index: int) -> str | None:
+    """cyan, magenta, yellow or black when the tank is one of those, else None.
+
+    Lets the sensor name come from the translation files instead of whatever
+    English text the printer sends.
+    """
+    if not 0 <= index < len(info.markers):
+        return None
+    marker = info.markers[index]
+    text = f"{marker.name} {marker.color or ''}".lower()
+    for color in INK_COLORS:
+        if re.search(rf"\b{color}\b", text):
+            return color
+    return None
 
 
 def marker_name(info: PrinterInfo, index: int) -> str:

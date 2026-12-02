@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from .ipp import PRINTER_STATES, Value, first
@@ -20,6 +21,7 @@ PRINTER_ATTRIBUTES = [
     "printer-location",
     "printer-info",
     "printer-impressions-completed",
+    "printer-alert",
     "printer-alert-description",
     "media-ready",
     "marker-names",
@@ -60,6 +62,7 @@ class PrinterInfo:
     alerts: tuple[str, ...]
     markers: tuple[Marker, ...] = field(default_factory=tuple)
     document_formats: tuple[str, ...] = field(default_factory=tuple)
+    notices: tuple[str, ...] = field(default_factory=tuple)  # harmless messages, not problems
 
     @property
     def has_problem(self) -> bool:
@@ -78,6 +81,31 @@ def _percent(value: Value) -> int | None:
 
 def _strings(attrs: dict[str, list[Value]], name: str) -> tuple[str, ...]:
     return tuple(str(v) for v in attrs.get(name, []) if v not in (None, ""))
+
+
+_SEVERE = ("critical", "warning", "error")
+
+
+def _split_alerts(attrs: dict[str, list[Value]]) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """Split the alert descriptions into (real alerts, notices).
+
+    A printer may send a "printer-alert" entry for every description, such as
+    "code=unknown;severity=other;group=other". Only warning, critical and error
+    severities count as alerts. Notices ("other", for example a genuine
+    cartridge message) are kept apart. When the printer sends no severity for a
+    description, it counts as an alert, because nothing says it is harmless.
+    """
+    descriptions = _strings(attrs, "printer-alert-description")
+    raw = [str(v) for v in attrs.get("printer-alert", []) if v not in (None, "")]
+    severities: list[str | None] = []
+    for item in raw:
+        found = re.search(r"(?:^|;)severity=([A-Za-z]+)", item)
+        severities.append(found.group(1).lower() if found else None)
+    if len(severities) != len(descriptions):
+        return descriptions, ()
+    alerts = tuple(d for d, s in zip(descriptions, severities) if s is None or s in _SEVERE)
+    notices = tuple(d for d, s in zip(descriptions, severities) if s is not None and s not in _SEVERE)
+    return alerts, notices
 
 
 def _at(values: list[Value], index: int) -> Value:
@@ -108,6 +136,7 @@ def parse_printer(attrs: dict[str, list[Value]]) -> PrinterInfo:
 
     uptime = first(attrs, "printer-up-time")
     pages = first(attrs, "printer-impressions-completed")
+    alerts, notices = _split_alerts(attrs)
     return PrinterInfo(
         state=PRINTER_STATES.get(state_code, "unknown") if isinstance(state_code, int) else "unknown",
         state_reasons=reasons,
@@ -120,7 +149,8 @@ def parse_printer(attrs: dict[str, list[Value]]) -> PrinterInfo:
         location=first(attrs, "printer-location") or None,
         pages=pages if isinstance(pages, int) and pages >= 0 else None,
         media_ready=_strings(attrs, "media-ready"),
-        alerts=_strings(attrs, "printer-alert-description"),
+        alerts=alerts,
+        notices=notices,
         markers=markers,
         document_formats=_strings(attrs, "document-format-supported"),
     )

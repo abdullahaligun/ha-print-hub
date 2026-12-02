@@ -45,7 +45,11 @@
       "uptime": { "name": "Açık kalma süresi" },
       "pages": { "name": "Yazdırılan sayfa" },
       "media_ready": { "name": "Hazır kağıt" },
-      "firmware": { "name": "Ürün yazılımı" }
+      "firmware": { "name": "Ürün yazılımı" },
+      "ink_cyan": { "name": "Camgöbeği mürekkep" },
+      "ink_magenta": { "name": "Macenta mürekkep" },
+      "ink_yellow": { "name": "Sarı mürekkep" },
+      "ink_black": { "name": "Siyah mürekkep" }
     },
     "binary_sensor": {
       "accepting_jobs": { "name": "İş kabul ediyor" },
