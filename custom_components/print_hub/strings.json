@@ -1,0 +1,317 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a printer",
+        "description": "Enter the printer's address. Enter a user name and password only if the printer asks for them.",
+        "data": {
+          "host": "Host or IP address",
+          "port": "Port",
+          "ssl": "Use TLS (ipps)",
+          "verify_ssl": "Verify the TLS certificate",
+          "username": "User name (optional)",
+          "password": "Password (optional)"
+        },
+        "data_description": {
+          "port": "IPP is usually on 631. Printers that use TLS often also answer on 443.",
+          "verify_ssl": "Most printers use a self-signed certificate, so this is off by default."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the printer, or it did not answer as an IPP printer.",
+      "invalid_auth": "The printer refused the user name or password.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This printer is already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "state": {
+        "name": "State",
+        "state": {
+          "idle": "Idle",
+          "processing": "Printing",
+          "stopped": "Stopped",
+          "unknown": "Unknown"
+        }
+      },
+      "state_reasons": { "name": "State reasons" },
+      "state_message": { "name": "State message" },
+      "queued_jobs": { "name": "Queued jobs" },
+      "alerts": { "name": "Alerts" },
+      "uptime": { "name": "Uptime" },
+      "pages": { "name": "Pages printed" },
+      "media_ready": { "name": "Paper ready" },
+      "firmware": { "name": "Firmware" },
+      "ink_cyan": { "name": "Cyan ink" },
+      "ink_magenta": { "name": "Magenta ink" },
+      "ink_yellow": { "name": "Yellow ink" },
+      "ink_black": { "name": "Black ink" }
+    },
+    "binary_sensor": {
+      "accepting_jobs": { "name": "Accepting jobs" },
+      "problem": { "name": "Problem" }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Scan destinations",
+        "description": "Where finished scans can be sent.",
+        "menu_options": {
+          "add_destination": "Add a destination",
+          "edit_destination": "Change a destination",
+          "remove_destination": "Remove a destination",
+          "settings": "Printer settings",
+          "virtual_printer": "Virtual printer"
+        }
+      },
+      "virtual_printer": {
+        "title": "Virtual printer",
+        "description": "Share this printer with another network without giving that network access to the printer itself. Off by default. Phones and computers add the virtual printer by its address (ipp://address:port/ipp/print). Only the networks you list can use it, and it listens on one address only.",
+        "data": {
+          "virtual_enabled": "Turn the virtual printer on",
+          "virtual_bind": "Address to listen on",
+          "virtual_port": "Port",
+          "virtual_networks": "Networks that may print"
+        },
+        "data_description": {
+          "virtual_bind": "An address of this computer on the network the clients are in, for example the address Home Assistant has there. Not 0.0.0.0.",
+          "virtual_port": "1024 or higher.",
+          "virtual_networks": "Private networks only, for example 192.168.4.0/24. Separate several with commas or new lines. Clients outside these get no answer."
+        }
+      },
+      "settings": {
+        "title": "Printer settings",
+        "description": "Settings for printing from the dashboard and for scanning.",
+        "data": {
+          "print_admin_only": "Only administrators may print from the dashboard",
+          "scan_port": "Scanner port",
+          "scan_ssl": "Use TLS for scanning"
+        },
+        "data_description": {
+          "print_admin_only": "When off, every signed-in Home Assistant user can print.",
+          "scan_port": "Most scanners answer on 443 with TLS; some use 80 without TLS.",
+          "scan_ssl": "Turn this off together with port 80 for scanners that do not use TLS."
+        }
+      },
+      "add_destination": {
+        "title": "New destination",
+        "description": "Give the destination a short name and choose where scans go.",
+        "data": {
+          "name": "Name",
+          "type": "Type"
+        }
+      },
+      "edit_destination": {
+        "title": "Change a destination",
+        "description": "Saved destinations:\n{list}",
+        "data": {
+          "name": "Destination"
+        }
+      },
+      "remove_destination": {
+        "title": "Remove a destination",
+        "data": {
+          "name": "Destination"
+        }
+      },
+      "destination": {
+        "title": "Destination {name}",
+        "description": "Type: {type}. A password or key can be typed here, or given as file:/path/to/secret to read it from a file when a scan is sent. When changing a destination, leave a secret empty to keep the saved one.",
+        "data": {
+          "folder": "Folder",
+          "name": "File name (optional)",
+          "host": "Server",
+          "port": "Port",
+          "security": "Security",
+          "verify_tls": "Verify the TLS certificate",
+          "allow_insecure": "Allow plain FTP (insecure)",
+          "username": "User name",
+          "password": "Password",
+          "private_key": "Private key",
+          "key_passphrase": "Private key passphrase",
+          "sender": "Sender address",
+          "recipients": "Recipients",
+          "subject": "Subject",
+          "directory": "Remote folder",
+          "host_key_fingerprint": "Server fingerprint",
+          "trust_on_first_use": "Trust the server on the first connection"
+        },
+        "data_description": {
+          "folder": "Must be listed in allowlist_external_dirs.",
+          "name": "Name for the saved scan files. Left empty, a time stamp is used.",
+          "recipients": "One or more e-mail addresses, separated by commas.",
+          "allow_insecure": "Plain FTP sends the password unencrypted. Use FTPS or SFTP if you can.",
+          "host_key_fingerprint": "SHA256 fingerprint of the server's key. A different key stops the upload.",
+          "trust_on_first_use": "Needed once if no fingerprint is saved yet."
+        }
+      }
+    },
+    "error": {
+      "required": "This field is required.",
+      "invalid_port": "Enter a port between 1 and 65535.",
+      "invalid_address": "Enter a valid e-mail address (up to 10 recipients).",
+      "invalid_security": "Choose a security mode from the list.",
+      "insecure_not_allowed": "Plain FTP is only allowed when you tick the insecure option.",
+      "password_or_key_required": "Give a password or a private key.",
+      "invalid_type": "Unknown destination type.",
+      "name_invalid": "Use 1 to 40 letters, digits, spaces, underscores or hyphens.",
+      "name_exists": "A destination with this name already exists.",
+      "not_found": "This destination no longer exists.",
+      "bind_required": "Enter the address to listen on.",
+      "bind_specific": "Enter one specific address, not 0.0.0.0 or ::.",
+      "invalid_address": "This is not a valid address.",
+      "invalid_virtual_port": "Enter a port between 1024 and 65535.",
+      "networks_required": "List at least one network that may print.",
+      "invalid_network": "One of the networks is not valid. Use the form 192.168.4.0/24.",
+      "network_not_private": "Only private networks are allowed (for example 192.168.x.x or 10.x.x.x).",
+      "too_many_networks": "At most 16 networks."
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Scan a document",
+      "description": "Scans a page on the printer's scanner and sends it to one or more saved destinations. Returns what happened for each destination.",
+      "fields": {
+        "device_id": {
+          "name": "Printer",
+          "description": "The printer to scan on. Not needed when only one printer is set up."
+        },
+        "destinations": {
+          "name": "Destinations",
+          "description": "Names of saved scan destinations (add them in the integration's options). Each one receives the scan."
+        },
+        "source": {
+          "name": "Input",
+          "description": "Flatbed glass or document feeder, if the scanner has one."
+        },
+        "color": {
+          "name": "Colour",
+          "description": "Colour, grayscale or black and white."
+        },
+        "resolution": {
+          "name": "Resolution",
+          "description": "Scan resolution in dpi. Must be one the scanner offers (for example 150, 300 or 600)."
+        },
+        "document_format": {
+          "name": "File type",
+          "description": "PDF or JPEG."
+        },
+        "paper": {
+          "name": "Paper size",
+          "description": "The area to scan."
+        },
+        "max_pages": {
+          "name": "Pages",
+          "description": "Most pages to take from a document feeder. A flatbed always gives one page."
+        }
+      }
+    },
+    "print_file": {
+      "name": "Print a file",
+      "description": "Prints a PDF, JPEG or PNG file from a folder Home Assistant is allowed to read.",
+      "fields": {
+        "device_id": {
+          "name": "Printer",
+          "description": "The printer to print on. Not needed when only one printer is set up."
+        },
+        "file": {
+          "name": "File",
+          "description": "Full path of the file. The folder must be listed in allowlist_external_dirs."
+        },
+        "copies": {
+          "name": "Copies",
+          "description": "Number of copies, from 1 to 99."
+        },
+        "color_mode": {
+          "name": "Colour mode",
+          "description": "Print in colour or in black and white. Leave empty for the printer's default."
+        },
+        "sides": {
+          "name": "Sides",
+          "description": "One-sided or two-sided printing. Leave empty for the printer's default."
+        },
+        "orientation": {
+          "name": "Orientation",
+          "description": "Portrait or landscape. Leave empty for the printer's default."
+        },
+        "job_name": {
+          "name": "Job name",
+          "description": "Name shown in the printer's queue."
+        }
+      }
+    }
+  },
+  "selector": {
+    "destination_type": {
+      "options": {
+        "folder": "Folder",
+        "email": "E-mail",
+        "ftp": "FTP / FTPS",
+        "sftp": "SFTP"
+      }
+    },
+    "scan_source": {
+      "options": {
+        "platen": "Flatbed glass",
+        "feeder": "Document feeder"
+      }
+    },
+    "scan_color": {
+      "options": {
+        "color": "Colour",
+        "grayscale": "Grayscale",
+        "blackwhite": "Black and white"
+      }
+    },
+    "scan_format": {
+      "options": {
+        "pdf": "PDF",
+        "jpeg": "JPEG"
+      }
+    },
+    "scan_paper": {
+      "options": {
+        "a4": "A4",
+        "a5": "A5",
+        "a6": "A6",
+        "letter": "Letter",
+        "legal": "Legal"
+      }
+    },
+    "color_mode": {
+      "options": {
+        "color": "Colour",
+        "monochrome": "Black and white"
+      }
+    },
+    "sides": {
+      "options": {
+        "one-sided": "One-sided",
+        "two-sided-long-edge": "Two-sided, flip on long edge",
+        "two-sided-short-edge": "Two-sided, flip on short edge"
+      }
+    },
+    "orientation": {
+      "options": {
+        "portrait": "Portrait",
+        "landscape": "Landscape"
+      }
+    }
+  },
+  "exceptions": {
+    "no_printer": {
+      "message": "No Print Hub printer matches this call. Choose a printer as the target."
+    },
+    "unknown_destination": {
+      "message": "No saved scan destination named {name}. Available: {available}."
+    },
+    "several_printers": {
+      "message": "More than one printer is configured. Choose one as the target."
+    }
+  }
+}

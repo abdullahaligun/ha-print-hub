@@ -1,0 +1,110 @@
+print_file:
+  fields:
+    device_id:
+      selector:
+        device:
+          multiple: true
+          filter:
+            - integration: print_hub
+    file:
+      required: true
+      example: "/config/www/letter.pdf"
+      selector:
+        text:
+    copies:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 99
+          mode: box
+    color_mode:
+      selector:
+        select:
+          translation_key: color_mode
+          options:
+            - color
+            - monochrome
+    sides:
+      selector:
+        select:
+          translation_key: sides
+          options:
+            - one-sided
+            - two-sided-long-edge
+            - two-sided-short-edge
+    orientation:
+      selector:
+        select:
+          translation_key: orientation
+          options:
+            - portrait
+            - landscape
+    job_name:
+      example: "Letter"
+      selector:
+        text:
+scan:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: print_hub
+    destinations:
+      required: true
+      example: "Home mail"
+      selector:
+        text:
+          multiple: true
+    source:
+      default: platen
+      selector:
+        select:
+          translation_key: scan_source
+          options:
+            - platen
+            - feeder
+    color:
+      default: color
+      selector:
+        select:
+          translation_key: scan_color
+          options:
+            - color
+            - grayscale
+            - blackwhite
+    resolution:
+      default: 300
+      selector:
+        number:
+          min: 75
+          max: 1200
+          mode: box
+          unit_of_measurement: dpi
+    document_format:
+      default: pdf
+      selector:
+        select:
+          translation_key: scan_format
+          options:
+            - pdf
+            - jpeg
+    paper:
+      default: a4
+      selector:
+        select:
+          translation_key: scan_paper
+          options:
+            - a4
+            - a5
+            - a6
+            - letter
+            - legal
+    max_pages:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 50
+          mode: box

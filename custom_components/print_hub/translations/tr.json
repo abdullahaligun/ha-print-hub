@@ -1,0 +1,317 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Yazıcı ekle",
+        "description": "Yazıcının adresini girin. Kullanıcı adı ve şifreyi yalnızca yazıcı istiyorsa girin.",
+        "data": {
+          "host": "Sunucu adı veya IP adresi",
+          "port": "Bağlantı noktası",
+          "ssl": "TLS kullan (ipps)",
+          "verify_ssl": "TLS sertifikasını doğrula",
+          "username": "Kullanıcı adı (isteğe bağlı)",
+          "password": "Şifre (isteğe bağlı)"
+        },
+        "data_description": {
+          "port": "IPP genellikle 631 numaralı bağlantı noktasındadır. TLS kullanan yazıcılar çoğu zaman 443'te de yanıt verir.",
+          "verify_ssl": "Çoğu yazıcı kendinden imzalı sertifika kullanır, bu yüzden varsayılan olarak kapalıdır."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Yazıcıya ulaşılamadı ya da IPP yazıcısı olarak yanıt vermedi.",
+      "invalid_auth": "Yazıcı kullanıcı adını veya şifreyi reddetti.",
+      "unknown": "Beklenmeyen hata."
+    },
+    "abort": {
+      "already_configured": "Bu yazıcı zaten yapılandırılmış."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "state": {
+        "name": "Durum",
+        "state": {
+          "idle": "Boşta",
+          "processing": "Yazdırıyor",
+          "stopped": "Durdu",
+          "unknown": "Bilinmiyor"
+        }
+      },
+      "state_reasons": { "name": "Durum nedenleri" },
+      "state_message": { "name": "Durum mesajı" },
+      "queued_jobs": { "name": "Kuyruktaki işler" },
+      "alerts": { "name": "Uyarılar" },
+      "uptime": { "name": "Açık kalma süresi" },
+      "pages": { "name": "Yazdırılan sayfa" },
+      "media_ready": { "name": "Hazır kağıt" },
+      "firmware": { "name": "Ürün yazılımı" },
+      "ink_cyan": { "name": "Camgöbeği mürekkep" },
+      "ink_magenta": { "name": "Macenta mürekkep" },
+      "ink_yellow": { "name": "Sarı mürekkep" },
+      "ink_black": { "name": "Siyah mürekkep" }
+    },
+    "binary_sensor": {
+      "accepting_jobs": { "name": "İş kabul ediyor" },
+      "problem": { "name": "Sorun" }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tarama hedefleri",
+        "description": "Taranan belgelerin gönderilebileceği yerler.",
+        "menu_options": {
+          "add_destination": "Hedef ekle",
+          "edit_destination": "Hedefi değiştir",
+          "remove_destination": "Hedefi kaldır",
+          "settings": "Yazıcı ayarları",
+          "virtual_printer": "Sanal yazıcı"
+        }
+      },
+      "virtual_printer": {
+        "title": "Sanal yazıcı",
+        "description": "Bu yazıcıyı, o ağın yazıcının kendisine erişmesine izin vermeden başka bir ağla paylaşın. Varsayılan olarak kapalıdır. Telefonlar ve bilgisayarlar sanal yazıcıyı adresiyle ekler (ipp://adres:port/ipp/print). Yalnızca listelediğiniz ağlar kullanabilir ve tek bir adreste dinler.",
+        "data": {
+          "virtual_enabled": "Sanal yazıcıyı aç",
+          "virtual_bind": "Dinlenecek adres",
+          "virtual_port": "Bağlantı noktası",
+          "virtual_networks": "Yazdırabilecek ağlar"
+        },
+        "data_description": {
+          "virtual_bind": "İstemcilerin bulunduğu ağda bu bilgisayarın adresi, örneğin Home Assistant'ın orada sahip olduğu adres. 0.0.0.0 olamaz.",
+          "virtual_port": "1024 ya da daha büyük.",
+          "virtual_networks": "Yalnızca özel ağlar, örneğin 192.168.4.0/24. Birden fazlasını virgül ya da yeni satırla ayırın. Bunların dışındaki istemciler yanıt almaz."
+        }
+      },
+      "settings": {
+        "title": "Yazıcı ayarları",
+        "description": "Panelden yazdırma ve tarama için ayarlar.",
+        "data": {
+          "print_admin_only": "Panelden yalnızca yöneticiler yazdırabilsin",
+          "scan_port": "Tarayıcı bağlantı noktası",
+          "scan_ssl": "Taramada TLS kullan"
+        },
+        "data_description": {
+          "print_admin_only": "Kapalıyken giriş yapmış her Home Assistant kullanıcısı yazdırabilir.",
+          "scan_port": "Çoğu tarayıcı 443'te TLS ile yanıt verir; bazıları TLS'siz 80'i kullanır.",
+          "scan_ssl": "TLS kullanmayan tarayıcılar için bunu 80 numaralı bağlantı noktasıyla birlikte kapatın."
+        }
+      },
+      "add_destination": {
+        "title": "Yeni hedef",
+        "description": "Hedefe kısa bir ad verin ve taramaların nereye gideceğini seçin.",
+        "data": {
+          "name": "Ad",
+          "type": "Tür"
+        }
+      },
+      "edit_destination": {
+        "title": "Hedefi değiştir",
+        "description": "Kayıtlı hedefler:\n{list}",
+        "data": {
+          "name": "Hedef"
+        }
+      },
+      "remove_destination": {
+        "title": "Hedefi kaldır",
+        "data": {
+          "name": "Hedef"
+        }
+      },
+      "destination": {
+        "title": "Hedef {name}",
+        "description": "Tür: {type}. Parola ya da anahtar buraya yazılabilir ya da tarama gönderilirken bir dosyadan okunması için file:/dosya/yolu biçiminde verilebilir. Bir hedefi değiştirirken, kayıtlı sırrı korumak için sır alanını boş bırakın.",
+        "data": {
+          "folder": "Klasör",
+          "name": "Dosya adı (isteğe bağlı)",
+          "host": "Sunucu",
+          "port": "Bağlantı noktası",
+          "security": "Güvenlik",
+          "verify_tls": "TLS sertifikasını doğrula",
+          "allow_insecure": "Düz FTP'ye izin ver (güvensiz)",
+          "username": "Kullanıcı adı",
+          "password": "Parola",
+          "private_key": "Özel anahtar",
+          "key_passphrase": "Özel anahtar parolası",
+          "sender": "Gönderen adresi",
+          "recipients": "Alıcılar",
+          "subject": "Konu",
+          "directory": "Uzak klasör",
+          "host_key_fingerprint": "Sunucu parmak izi",
+          "trust_on_first_use": "Sunucuya ilk bağlantıda güven"
+        },
+        "data_description": {
+          "folder": "allowlist_external_dirs içinde listelenmiş olmalıdır.",
+          "name": "Kaydedilen tarama dosyalarının adı. Boş bırakılırsa zaman damgası kullanılır.",
+          "recipients": "Bir ya da daha fazla e-posta adresi, virgülle ayrılmış.",
+          "allow_insecure": "Düz FTP parolayı şifresiz gönderir. Mümkünse FTPS ya da SFTP kullanın.",
+          "host_key_fingerprint": "Sunucu anahtarının SHA256 parmak izi. Farklı bir anahtar yüklemeyi durdurur.",
+          "trust_on_first_use": "Henüz kayıtlı parmak izi yoksa bir kez gereklidir."
+        }
+      }
+    },
+    "error": {
+      "required": "Bu alan zorunludur.",
+      "invalid_port": "1 ile 65535 arasında bir bağlantı noktası girin.",
+      "invalid_address": "Geçerli bir e-posta adresi girin (en fazla 10 alıcı).",
+      "invalid_security": "Listeden bir güvenlik kipi seçin.",
+      "insecure_not_allowed": "Düz FTP yalnızca güvensiz seçeneğini işaretlerseniz kullanılabilir.",
+      "password_or_key_required": "Bir parola ya da özel anahtar verin.",
+      "invalid_type": "Bilinmeyen hedef türü.",
+      "name_invalid": "1 ile 40 arasında harf, rakam, boşluk, alt çizgi ya da tire kullanın.",
+      "name_exists": "Bu adla bir hedef zaten var.",
+      "not_found": "Bu hedef artık yok.",
+      "bind_required": "Dinlenecek adresi girin.",
+      "bind_specific": "0.0.0.0 ya da :: değil, belirli bir adres girin.",
+      "invalid_address": "Bu geçerli bir adres değil.",
+      "invalid_virtual_port": "1024 ile 65535 arasında bir bağlantı noktası girin.",
+      "networks_required": "Yazdırabilecek en az bir ağ listeleyin.",
+      "invalid_network": "Ağlardan biri geçerli değil. 192.168.4.0/24 biçimini kullanın.",
+      "network_not_private": "Yalnızca özel ağlara izin verilir (örneğin 192.168.x.x ya da 10.x.x.x).",
+      "too_many_networks": "En fazla 16 ağ."
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Belge tara",
+      "description": "Yazıcının tarayıcısında bir sayfa tarar ve bir ya da daha fazla kayıtlı hedefe gönderir. Her hedef için ne olduğunu yanıt olarak döndürür.",
+      "fields": {
+        "device_id": {
+          "name": "Yazıcı",
+          "description": "Tarama yapılacak yazıcı. Tek yazıcı kuruluysa gerekmez."
+        },
+        "destinations": {
+          "name": "Hedefler",
+          "description": "Kayıtlı tarama hedeflerinin adları (entegrasyonun seçeneklerinden eklenir). Her biri taramayı alır."
+        },
+        "source": {
+          "name": "Giriş",
+          "description": "Cam yüzey ya da varsa belge besleyici."
+        },
+        "color": {
+          "name": "Renk",
+          "description": "Renkli, gri tonlamalı ya da siyah-beyaz."
+        },
+        "resolution": {
+          "name": "Çözünürlük",
+          "description": "dpi cinsinden tarama çözünürlüğü. Tarayıcının sunduklarından biri olmalı (örneğin 150, 300 ya da 600)."
+        },
+        "document_format": {
+          "name": "Dosya türü",
+          "description": "PDF ya da JPEG."
+        },
+        "paper": {
+          "name": "Kağıt boyutu",
+          "description": "Taranacak alan."
+        },
+        "max_pages": {
+          "name": "Sayfa",
+          "description": "Belge besleyiciden alınacak en çok sayfa. Cam yüzeyden her zaman bir sayfa gelir."
+        }
+      }
+    },
+    "print_file": {
+      "name": "Dosya yazdır",
+      "description": "Home Assistant'ın okumasına izin verilen bir klasörden PDF, JPEG veya PNG dosyası yazdırır.",
+      "fields": {
+        "device_id": {
+          "name": "Yazıcı",
+          "description": "Yazdırılacak yazıcı. Tek yazıcı kuruluysa gerekmez."
+        },
+        "file": {
+          "name": "Dosya",
+          "description": "Dosyanın tam yolu. Klasör, allowlist_external_dirs içinde listelenmiş olmalıdır."
+        },
+        "copies": {
+          "name": "Kopya",
+          "description": "Kopya sayısı, 1 ile 99 arası."
+        },
+        "color_mode": {
+          "name": "Renk modu",
+          "description": "Renkli veya siyah-beyaz yazdırır. Boş bırakılırsa yazıcının varsayılanı kullanılır."
+        },
+        "sides": {
+          "name": "Yüzler",
+          "description": "Tek veya çift taraflı yazdırma. Boş bırakılırsa yazıcının varsayılanı kullanılır."
+        },
+        "orientation": {
+          "name": "Yön",
+          "description": "Dikey veya yatay. Boş bırakılırsa yazıcının varsayılanı kullanılır."
+        },
+        "job_name": {
+          "name": "İş adı",
+          "description": "Yazıcının kuyruğunda görünen ad."
+        }
+      }
+    }
+  },
+  "selector": {
+    "destination_type": {
+      "options": {
+        "folder": "Klasör",
+        "email": "E-posta",
+        "ftp": "FTP / FTPS",
+        "sftp": "SFTP"
+      }
+    },
+    "scan_source": {
+      "options": {
+        "platen": "Cam yüzey",
+        "feeder": "Belge besleyici"
+      }
+    },
+    "scan_color": {
+      "options": {
+        "color": "Renkli",
+        "grayscale": "Gri tonlamalı",
+        "blackwhite": "Siyah-beyaz"
+      }
+    },
+    "scan_format": {
+      "options": {
+        "pdf": "PDF",
+        "jpeg": "JPEG"
+      }
+    },
+    "scan_paper": {
+      "options": {
+        "a4": "A4",
+        "a5": "A5",
+        "a6": "A6",
+        "letter": "Letter",
+        "legal": "Legal"
+      }
+    },
+    "color_mode": {
+      "options": {
+        "color": "Renkli",
+        "monochrome": "Siyah-beyaz"
+      }
+    },
+    "sides": {
+      "options": {
+        "one-sided": "Tek taraflı",
+        "two-sided-long-edge": "Çift taraflı, uzun kenardan çevir",
+        "two-sided-short-edge": "Çift taraflı, kısa kenardan çevir"
+      }
+    },
+    "orientation": {
+      "options": {
+        "portrait": "Dikey",
+        "landscape": "Yatay"
+      }
+    }
+  },
+  "exceptions": {
+    "no_printer": {
+      "message": "Bu çağrıya uyan bir Print Hub yazıcısı yok. Hedef olarak bir yazıcı seçin."
+    },
+    "unknown_destination": {
+      "message": "{name} adlı kayıtlı bir tarama hedefi yok. Mevcutlar: {available}."
+    },
+    "several_printers": {
+      "message": "Birden fazla yazıcı yapılandırılmış. Hedef olarak birini seçin."
+    }
+  }
+}
