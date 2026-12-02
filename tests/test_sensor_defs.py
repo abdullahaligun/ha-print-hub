@@ -63,6 +63,8 @@ class SensorTests(unittest.TestCase):
                 self.assertEqual(value, "unknown")
             elif d.key == "alerts":
                 self.assertEqual(value, 0)
+            elif d.key == "problem_cause":
+                self.assertEqual(value, "none")
             else:
                 self.assertIsNone(value, d.key)
 
@@ -71,6 +73,36 @@ class SensorTests(unittest.TestCase):
         for code in (3, 4, 5, 99, None):
             attrs = {} if code is None else {"printer-state": [code]}
             self.assertIn(state.value(model.parse_printer(attrs)), state.options)
+
+    def test_problem_cause_names_the_problem(self) -> None:
+        def cause(attrs):
+            return defs.problem_cause(model.parse_printer(attrs))
+
+        # the real printer: a warning alert whose text is "trayEmpty", plus harmless notices
+        real = {
+            "printer-state-reasons": ["media-empty-report"],
+            "printer-alert": ["code=unknown;severity=other;group=other", "code=unknown;severity=warning;group=other"],
+            "printer-alert-description": ["genuine cartridge", "trayEmpty"],
+        }
+        self.assertEqual(cause(real), "paper_empty")
+        self.assertEqual(cause({"printer-state-reasons": ["media-jam-error"]}), "paper_jam")
+        self.assertEqual(cause({"printer-state-reasons": ["marker-supply-low-warning"]}), "ink_low")
+        self.assertEqual(cause({"printer-state-reasons": ["marker-supply-empty-error"]}), "ink_empty")
+        self.assertEqual(cause({"printer-state-reasons": ["door-open-error"]}), "cover_open")
+        self.assertEqual(cause({"printer-alert-description": ["Something odd"]}), "other")
+        self.assertEqual(cause({"printer-state-reasons": ["media-empty-report"]}), "none")  # a report, not a problem
+        self.assertEqual(cause({}), "none")
+        # the cause is "none" exactly when the problem sensor is off
+        for attrs in (real, {}, {"printer-alert-description": ["x"]}, {"printer-state-reasons": ["media-jam-error"]}):
+            info = model.parse_printer(attrs)
+            self.assertEqual(defs.problem_cause(info) != "none", info.has_problem)
+        # an unknown text still reaches the user, in the attributes
+        sensor = _by_key(defs.SENSORS)["problem_cause"]
+        odd = model.parse_printer({"printer-alert-description": ["Something odd"]})
+        self.assertEqual(sensor.attributes(odd), {"details": ["Something odd"]})
+        self.assertEqual(sensor.attributes(EMPTY), {})
+        for attrs in (real, {}, {"printer-alert-description": ["x"]}):
+            self.assertIn(sensor.value(model.parse_printer(attrs)), sensor.options)
 
     def test_binary_sensors(self) -> None:
         b = _by_key(defs.BINARY_SENSORS)

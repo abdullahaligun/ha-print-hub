@@ -38,6 +38,19 @@
           "unknown": "Unknown"
         }
       },
+      "problem_cause": {
+        "name": "Problem cause",
+        "state": {
+          "none": "No problem",
+          "paper_empty": "Out of paper",
+          "paper_jam": "Paper jam",
+          "ink_empty": "Out of ink",
+          "ink_low": "Ink low",
+          "cover_open": "Cover open",
+          "offline": "Printer offline",
+          "other": "Other problem"
+        }
+      },
       "state_reasons": { "name": "State reasons" },
       "state_message": { "name": "State message" },
       "queued_jobs": { "name": "Queued jobs" },

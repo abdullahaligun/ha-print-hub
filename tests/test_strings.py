@@ -108,6 +108,13 @@ class TranslationTests(unittest.TestCase):
         for option in defs.STATES:
             self.assertIn(option, state)
 
+    def test_problem_causes_are_translated_everywhere(self) -> None:
+        for path in [_PKG / "strings.json", *(_PKG / "translations").glob("*.json")]:
+            cause = _load(path)["entity"]["sensor"]["problem_cause"]
+            self.assertIn("name", cause, path.name)
+            for option in defs.PROBLEM_CAUSES:
+                self.assertTrue(cause["state"].get(option), f"{path.name}: problem_cause.{option}")
+
     def test_config_flow_errors_are_translated(self) -> None:
         errors = _load(_PKG / "strings.json")["config"]["error"]
         for key in ("cannot_connect", "invalid_auth", "unknown"):

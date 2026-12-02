@@ -38,6 +38,19 @@
           "unknown": "Bilinmiyor"
         }
       },
+      "problem_cause": {
+        "name": "Sorun nedeni",
+        "state": {
+          "none": "Sorun yok",
+          "paper_empty": "Kağıt yok",
+          "paper_jam": "Kağıt sıkıştı",
+          "ink_empty": "Mürekkep bitti",
+          "ink_low": "Mürekkep azaldı",
+          "cover_open": "Kapak açık",
+          "offline": "Yazıcı çevrimdışı",
+          "other": "Başka bir sorun"
+        }
+      },
       "state_reasons": { "name": "Durum nedenleri" },
       "state_message": { "name": "Durum mesajı" },
       "queued_jobs": { "name": "Kuyruktaki işler" },

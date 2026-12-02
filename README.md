@@ -11,6 +11,7 @@ One Home Assistant integration for 2D (paper) network printers. Install it from 
 ### 1. Sensors
 
 - Printer state, state reasons, alerts, uptime, firmware, ready paper. Only warnings and critical alerts count as alerts and as a problem; harmless notices such as "genuine cartridge" do not.
+- A "Problem cause" sensor says what the problem is: out of paper, paper jam, ink low or empty, cover open, printer offline, or "other problem". The printer's own wording is in the sensor's `details` attribute. It reads "No problem" when the Problem sensor is off.
 - Ink or toner levels, one sensor per tank or cartridge (colour names are translated).
 - Print queue: job count, active job, last job (the job name is shown, the user name is not read). The last-job sensor appears only if the printer keeps a list of finished jobs.
 - Connection health, kept apart from the printer's own answers so it keeps working when the print service hangs: whether the print port and the printer's web page can be reached, how long opening a connection takes, and how long the last IPP request took. Many printers keep answering ping while their print service is stuck; this makes that visible. (It measures TCP connection time, not ping, because ping needs extra privileges and does not show the problem.)
