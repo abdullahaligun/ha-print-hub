@@ -72,7 +72,7 @@ This table lists what has actually been verified, not what is expected to work.
 
 | Printer | Sensors | Print from HA | Scan from HA | Virtual printer | Notes |
 |---|---|---|---|---|---|
-| HP Smart Tank 580-590 series (product number 4A8D4A, firmware LWP1CN2510AR) | verified in Home Assistant 2026.11.3: setup, state, queue, ink levels, alerts. Connection-health, job and diagnostics features: unit-tested, not yet run on the printer | not yet tried on the printer (unit-tested) | the eSCL protocol was verified with a real scan (flatbed only, colour PDF at 150 dpi, about 7.5 s per page); the Home Assistant service and the destinations are not yet tried | not yet tried (unit-tested) | Wi-Fi 2.4 GHz only, no Ethernet. Accepts JPEG, PCLm, URF and PWG-raster, not PDF. Its print service can hang while ping still works. |
+| HP Smart Tank 580-590 series (product number 4A8D4A, firmware LWP1CN2510AR) | verified in Home Assistant 2026.11.3: setup, state, queue, ink levels, alerts, connection health, active and last job. The diagnostics download is unit-tested, not yet downloaded | not yet tried on the printer (unit-tested; the printer had no paper) | verified in Home Assistant 2026.11.3: adding a folder destination in the options screen, then `print_hub.scan` from the flatbed to that folder gave a one-page A4 PDF. E-mail, FTP/FTPS and SFTP destinations are unit-tested, not yet tried against a real server | not yet tried (unit-tested) | Wi-Fi 2.4 GHz only, no Ethernet. Accepts JPEG, PCLm, URF and PWG-raster, not PDF. Its print service can hang while ping still works. |
 
 To add your printer, open an issue and attach the file from "Download diagnostics" on the printer's page.
 
