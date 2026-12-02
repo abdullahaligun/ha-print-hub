@@ -73,6 +73,9 @@
       "problem": { "name": "Problem" },
       "ipp_port": { "name": "Print port reachable" },
       "web_port": { "name": "Web page reachable" }
+    },
+    "button": {
+      "scan_to": { "name": "Scan to {destination}" }
     }
   },
   "options": {

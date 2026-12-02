@@ -32,6 +32,8 @@ Scanning is started from Home Assistant (a service `print_hub.scan` and a button
 - **An e-mail address** through an SMTP server you configure.
 - **An FTP or SFTP server** (host, user name and password in the integration's settings).
 
+Every saved destination also gets a button on the printer's device page ("Scan to <name>"). Pressing it scans one page from the flatbed with the default settings and sends it there; it needs no dashboard card. A button appears when you add a destination and disappears when you remove it. For other settings use the service or the card.
+
 Options per scan: resolution, colour or grayscale, paper size, scan source (flatbed or document feeder, when the printer has one), and output format (PDF, JPEG). Credentials are stored in Home Assistant's own configuration storage, like other integrations. Scans are kept for a limited time that you set.
 
 ### 4. Virtual printer with an isolation layer

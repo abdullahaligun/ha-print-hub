@@ -108,6 +108,12 @@ class TranslationTests(unittest.TestCase):
         for option in defs.STATES:
             self.assertIn(option, state)
 
+    def test_scan_button_name_has_its_placeholder(self) -> None:
+        for path in [_PKG / "strings.json", *(_PKG / "translations").glob("*.json")]:
+            name = _load(path)["entity"]["button"]["scan_to"]["name"]
+            self.assertIn("{destination}", name, path.name)
+        self.assertIn('Platform.BUTTON', (_PKG / "__init__.py").read_text(encoding="utf-8"))
+
     def test_problem_causes_are_translated_everywhere(self) -> None:
         for path in [_PKG / "strings.json", *(_PKG / "translations").glob("*.json")]:
             cause = _load(path)["entity"]["sensor"]["problem_cause"]
@@ -205,8 +211,8 @@ class TranslationTests(unittest.TestCase):
         used = set()
         for path in _PKG.glob("*.py"):
             used |= set(re.findall(r"^\s*from homeassistant\.components\.(\w+)", path.read_text(encoding="utf-8"), re.M))
-        # sensor and binary_sensor are platforms of this integration, not dependencies
-        used -= {"sensor", "binary_sensor"}
+        # sensor, binary_sensor and button are platforms of this integration, not dependencies
+        used -= {"sensor", "binary_sensor", "button"}
         self.assertTrue(used <= declared, f"add to manifest dependencies: {sorted(used - declared)}")
 
     def test_version_and_card_file_are_consistent(self) -> None:

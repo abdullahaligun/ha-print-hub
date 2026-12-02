@@ -73,6 +73,9 @@
       "problem": { "name": "Sorun" },
       "ipp_port": { "name": "Yazdırma portu erişilebilir" },
       "web_port": { "name": "Web sayfası erişilebilir" }
+    },
+    "button": {
+      "scan_to": { "name": "Tara: {destination}" }
     }
   },
   "options": {
