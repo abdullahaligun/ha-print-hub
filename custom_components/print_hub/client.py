@@ -13,8 +13,11 @@ from typing import Any
 
 from .ipp import (
     JOB_STATES,
+    OP_GET_JOBS,
     OP_GET_PRINTER_ATTRIBUTES,
+    TAG_INTEGER,
     TAG_JOB,
+    TAG_KEYWORD,
     TAG_OPERATION,
     TAG_PRINTER,
     IppError,
@@ -23,7 +26,7 @@ from .ipp import (
     encode_request,
     first,
 )
-from .model import PRINTER_ATTRIBUTES, PrinterInfo, parse_printer
+from .model import JOB_ATTRIBUTES, PRINTER_ATTRIBUTES, Job, PrinterInfo, parse_jobs, parse_printer
 from .printing import build_print_job
 
 try:  # present inside Home Assistant
@@ -197,6 +200,20 @@ class PrintHubClient:
             reasons=reasons,
             message=str(first(resp.group(TAG_OPERATION), "status-message", "") or ""),
         )
+
+    async def get_jobs(self, which: str = "not-completed", limit: int = 5) -> tuple[Job, ...]:
+        """List jobs: which is "not-completed" or "completed". Newest completed job first."""
+        if which not in ("not-completed", "completed"):
+            raise ValueError("which must be not-completed or completed")
+        resp = await self.request(
+            OP_GET_JOBS,
+            requested_attributes=JOB_ATTRIBUTES,
+            operation_attributes=[
+                (TAG_KEYWORD, "which-jobs", which),
+                (TAG_INTEGER, "limit", max(1, min(int(limit), 50))),
+            ],
+        )
+        return parse_jobs(resp.groups_of(TAG_JOB))
 
     async def get_printer(self) -> PrinterInfo:
         """Read the printer's state, ink levels and alerts."""

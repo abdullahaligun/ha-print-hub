@@ -13,6 +13,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .client import PrintHubAuthError, PrintHubClient, PrintHubError
 from .const import DOMAIN
 from .health import Health, check
+from .jobs import JobTracker
 from .model import PrinterInfo
 
 _LOGGER = logging.getLogger(__name__)
@@ -34,17 +35,19 @@ class PrintHubCoordinator(DataUpdateCoordinator[PrinterInfo]):
             update_interval=SCAN_INTERVAL,
         )
         self.client = client
+        self._jobs = JobTracker(client)
         self.health: PrintHubHealthCoordinator | None = None  # set up next to this coordinator
         self.virtual_server = None  # the virtual printer's server, when it is switched on and running
         self.started_options: dict = {}  # the options this entry was set up with, to spot a change that needs a restart
 
     async def _async_update_data(self) -> PrinterInfo:
         try:
-            return await self.client.get_printer()
+            info = await self.client.get_printer()
         except PrintHubAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except PrintHubError as err:
             raise UpdateFailed(f"Printer did not answer: {err}") from err
+        return await self._jobs.add_to(info)
 
 
 class PrintHubHealthCoordinator(DataUpdateCoordinator[Health]):

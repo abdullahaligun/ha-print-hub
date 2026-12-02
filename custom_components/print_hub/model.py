@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from .ipp import PRINTER_STATES, Value, first
+from .ipp import JOB_STATES, PRINTER_STATES, Value, first
 
 # Attributes requested from the printer on every poll.
 PRINTER_ATTRIBUTES = [
@@ -45,6 +45,37 @@ class Marker:
 
 
 @dataclass(frozen=True)
+class Job:
+    """One print job as the printer lists it (no user name is kept)."""
+
+    job_id: int | None
+    name: str | None
+    state: str  # pending, processing, completed, canceled, aborted ... see ipp.JOB_STATES
+    reasons: tuple[str, ...] = ()
+
+
+JOB_ATTRIBUTES = ["job-id", "job-name", "job-state", "job-state-reasons"]
+
+
+def parse_jobs(groups: list[dict[str, list[Value]]]) -> tuple[Job, ...]:
+    """Turn the job groups of a Get-Jobs answer into Job objects."""
+    jobs = []
+    for attrs in groups:
+        code = first(attrs, "job-state")
+        name = first(attrs, "job-name")
+        job_id = first(attrs, "job-id")
+        jobs.append(
+            Job(
+                job_id=job_id if isinstance(job_id, int) else None,
+                name=str(name) if name else None,
+                state=JOB_STATES.get(code, "unknown") if isinstance(code, int) else "unknown",
+                reasons=tuple(r for r in _strings(attrs, "job-state-reasons") if r != "none"),
+            )
+        )
+    return tuple(jobs)
+
+
+@dataclass(frozen=True)
 class PrinterInfo:
     """What Print Hub knows about the printer after one poll."""
 
@@ -63,6 +94,8 @@ class PrinterInfo:
     markers: tuple[Marker, ...] = field(default_factory=tuple)
     document_formats: tuple[str, ...] = field(default_factory=tuple)
     notices: tuple[str, ...] = field(default_factory=tuple)  # harmless messages, not problems
+    active_job: Job | None = None  # the job being printed or waiting first, filled in by the coordinator
+    last_job: Job | None = None  # the most recent finished job, filled in by the coordinator
 
     @property
     def has_problem(self) -> bool:

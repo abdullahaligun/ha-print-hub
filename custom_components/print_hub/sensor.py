@@ -73,6 +73,11 @@ class PrintHubSensor(PrintHubEntity, SensorEntity):
     def native_value(self):  # noqa: ANN201 - value type depends on the sensor
         return self._definition.value(self.coordinator.data)
 
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        attributes = self._definition.attributes
+        return attributes(self.coordinator.data) if attributes else None
+
 
 class PrintHubHealthSensor(PrintHubHealthEntity, SensorEntity):
     """A connection health reading (times in milliseconds)."""

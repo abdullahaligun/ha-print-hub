@@ -27,6 +27,7 @@ class SensorDef:
     icon: str | None = None
     options: tuple[str, ...] | None = None  # for enum sensors
     optional: bool = False  # only created once the printer reports a value
+    attributes: Callable[[Any], dict[str, Any]] | None = None  # extra state attributes
 
 
 @dataclass(frozen=True)
@@ -59,11 +60,46 @@ def _media(info: PrinterInfo) -> str | None:
     return ", ".join(info.media_ready) if info.media_ready else None
 
 
+def _job_label(job: Any) -> str | None:
+    """Text for a job sensor: the job name, or its number when it has none. Home Assistant states hold 255 characters."""
+    if job is None:
+        return None
+    text = job.name or (f"#{job.job_id}" if job.job_id is not None else None)
+    return text[:255] if text else None
+
+
+def _job_attributes(job: Any) -> dict[str, Any]:
+    if job is None:
+        return {}
+    return {"job_id": job.job_id, "job_name": (job.name or "")[:255] or None, "job_state": job.state, "reasons": list(job.reasons)}
+
+
+def _active_job(info: PrinterInfo) -> str | None:
+    return _job_label(info.active_job)
+
+
+def _last_job(info: PrinterInfo) -> str | None:
+    return info.last_job.state if info.last_job else None
+
+
 SENSORS: tuple[SensorDef, ...] = (
     SensorDef("state", _state, device_class="enum", options=STATES, icon="mdi:printer"),
     SensorDef("state_reasons", _reasons, category="diagnostic", icon="mdi:information-outline"),
     SensorDef("state_message", _message, category="diagnostic", icon="mdi:message-text-outline"),
     SensorDef("queued_jobs", lambda i: i.queued_jobs, state_class="measurement", icon="mdi:format-list-numbered"),
+    SensorDef(
+        "active_job",
+        _active_job,
+        icon="mdi:printer-outline",
+        attributes=lambda i: _job_attributes(i.active_job),
+    ),
+    SensorDef(
+        "last_job",
+        _last_job,
+        icon="mdi:history",
+        attributes=lambda i: _job_attributes(i.last_job),
+        optional=True,  # only when the printer lists finished jobs
+    ),
     SensorDef("alerts", lambda i: len(i.alerts), state_class="measurement", icon="mdi:alert-outline"),
     SensorDef("uptime", lambda i: i.uptime_s, unit="s", device_class="duration", state_class="measurement", category="diagnostic"),
     SensorDef(
