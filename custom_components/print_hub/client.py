@@ -7,13 +7,17 @@ module has no hard dependency on aiohttp and can be tested with a fake session.
 from __future__ import annotations
 
 import asyncio
+import time
 from dataclasses import dataclass
 from typing import Any
 
 from .ipp import (
     JOB_STATES,
+    OP_GET_JOBS,
     OP_GET_PRINTER_ATTRIBUTES,
+    TAG_INTEGER,
     TAG_JOB,
+    TAG_KEYWORD,
     TAG_OPERATION,
     TAG_PRINTER,
     IppError,
@@ -22,7 +26,7 @@ from .ipp import (
     encode_request,
     first,
 )
-from .model import PRINTER_ATTRIBUTES, PrinterInfo, parse_printer
+from .model import JOB_ATTRIBUTES, PRINTER_ATTRIBUTES, Job, PrinterInfo, parse_jobs, parse_printer
 from .printing import build_print_job
 
 try:  # present inside Home Assistant
@@ -90,6 +94,15 @@ class PrintHubClient:
         self._password = password
         self._timeout = timeout
         self._request_id = 0
+        self.last_response_ms: float | None = None  # duration of the last successful request
+
+    @property
+    def host(self) -> str:
+        return self._host
+
+    @property
+    def port(self) -> int:
+        return self._port
 
     @property
     def url(self) -> str:
@@ -116,6 +129,7 @@ class PrintHubClient:
             from aiohttp import BasicAuth  # imported late: only needed with credentials
 
             kwargs["auth"] = BasicAuth(self._username, self._password or "")
+        started = time.monotonic()
         try:
             async with asyncio.timeout(timeout or self._timeout):
                 async with self._session.post(self.url, **kwargs) as resp:
@@ -123,7 +137,9 @@ class PrintHubClient:
                         raise PrintHubAuthError(f"printer answered HTTP {resp.status}")
                     if resp.status != 200:
                         raise PrintHubResponseError(f"printer answered HTTP {resp.status}")
-                    return await resp.read()
+                    data = await resp.read()
+            self.last_response_ms = round((time.monotonic() - started) * 1000, 1)
+            return data
         except TimeoutError as err:
             raise PrintHubConnectionError("timed out") from err
         except (_ClientError, OSError) as err:
@@ -184,6 +200,20 @@ class PrintHubClient:
             reasons=reasons,
             message=str(first(resp.group(TAG_OPERATION), "status-message", "") or ""),
         )
+
+    async def get_jobs(self, which: str = "not-completed", limit: int = 5) -> tuple[Job, ...]:
+        """List jobs: which is "not-completed" or "completed". Newest completed job first."""
+        if which not in ("not-completed", "completed"):
+            raise ValueError("which must be not-completed or completed")
+        resp = await self.request(
+            OP_GET_JOBS,
+            requested_attributes=JOB_ATTRIBUTES,
+            operation_attributes=[
+                (TAG_KEYWORD, "which-jobs", which),
+                (TAG_INTEGER, "limit", max(1, min(int(limit), 50))),
+            ],
+        )
+        return parse_jobs(resp.groups_of(TAG_JOB))
 
     async def get_printer(self) -> PrinterInfo:
         """Read the printer's state, ink levels and alerts."""

@@ -41,6 +41,8 @@
       "state_reasons": { "name": "State reasons" },
       "state_message": { "name": "State message" },
       "queued_jobs": { "name": "Queued jobs" },
+      "active_job": { "name": "Active job" },
+      "last_job": { "name": "Last job" },
       "alerts": { "name": "Alerts" },
       "uptime": { "name": "Uptime" },
       "pages": { "name": "Pages printed" },
@@ -49,11 +51,15 @@
       "ink_cyan": { "name": "Cyan ink" },
       "ink_magenta": { "name": "Magenta ink" },
       "ink_yellow": { "name": "Yellow ink" },
-      "ink_black": { "name": "Black ink" }
+      "ink_black": { "name": "Black ink" },
+      "ipp_connect_time": { "name": "Print port connection time" },
+      "ipp_response_time": { "name": "Printer response time" }
     },
     "binary_sensor": {
       "accepting_jobs": { "name": "Accepting jobs" },
-      "problem": { "name": "Problem" }
+      "problem": { "name": "Problem" },
+      "ipp_port": { "name": "Print port reachable" },
+      "web_port": { "name": "Web page reachable" }
     }
   },
   "options": {

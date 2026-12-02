@@ -97,7 +97,7 @@ class SensorTests(unittest.TestCase):
 
     def test_page_counter_is_optional(self) -> None:
         optional = [d.key for d in defs.SENSORS if d.optional]
-        self.assertEqual(optional, ["pages"])
+        self.assertEqual(optional, ["last_job", "pages"])
 
 
 if __name__ == "__main__":
