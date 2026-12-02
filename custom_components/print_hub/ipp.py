@@ -30,6 +30,8 @@ TAG_DATETIME = 0x31
 TAG_BEG_COLLECTION = 0x34
 TAG_END_COLLECTION = 0x37
 TAG_MEMBER_NAME = 0x4A
+TAG_TEXT_WITH_LANGUAGE = 0x35
+TAG_NAME_WITH_LANGUAGE = 0x36
 TAG_NAME = 0x42
 TAG_KEYWORD = 0x44
 TAG_URI = 0x45
@@ -149,6 +151,26 @@ def _decode_datetime(raw: bytes) -> datetime | None:
         return None
 
 
+def _decode_with_language(raw: bytes) -> str:
+    """Text of a textWithLanguage or nameWithLanguage value.
+
+    The value holds a length-prefixed language tag, then a length-prefixed text.
+    Reading it as plain text would show the length bytes and "en-us" in front of
+    the real text, as an HP printer's job names did. A value that does not have
+    this shape is returned as plain text.
+    """
+    try:
+        (lang_len,) = struct.unpack(">H", raw[:2])
+        start = 2 + lang_len
+        (text_len,) = struct.unpack(">H", raw[start : start + 2])
+        text = raw[start + 2 : start + 2 + text_len]
+        if len(text) == text_len and start + 2 + text_len == len(raw):
+            return text.decode("utf-8", "replace")
+    except struct.error:
+        pass
+    return raw.decode("utf-8", "replace")
+
+
 def decode_response(data: bytes) -> IppResponse:
     """Decode an IPP response or request body into groups of attributes.
 
@@ -212,6 +234,8 @@ def decode_response(data: bytes) -> IppResponse:
             value = None
         elif tag in (0x30, 0x32, 0x33):  # octetString, resolution, rangeOfInteger
             value = bytes(raw)
+        elif tag in (TAG_TEXT_WITH_LANGUAGE, TAG_NAME_WITH_LANGUAGE):
+            value = _decode_with_language(raw)
         else:
             value = raw.decode("utf-8", "replace")
         group.setdefault(name, []).append(value)

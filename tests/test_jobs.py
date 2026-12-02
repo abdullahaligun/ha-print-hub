@@ -75,6 +75,26 @@ class ParseTests(unittest.TestCase):
         self.assertEqual([(j.job_id, j.name, j.state) for j in parsed], [(7, "letter.pdf", "processing"), (6, None, "completed")])
         self.assertEqual(parsed[0].reasons, ())
 
+    def test_job_name_with_language_has_no_length_bytes_or_language_in_it(self) -> None:
+        """A real HP Smart Tank sends job-name as nameWithLanguage: lang length, 'en-us', text length, text."""
+        name = "tmp2558164307051871301.pdf".encode()
+        value = struct.pack(">H", 5) + b"en-us" + struct.pack(">H", len(name)) + name
+        out = bytearray(struct.pack(">BBHI", 2, 0, 0, 1))
+        out.append(ipp.TAG_OPERATION)
+        out += _a(ipp.TAG_CHARSET, "attributes-charset", b"utf-8")
+        out.append(ipp.TAG_JOB)
+        out += _a(ipp.TAG_INTEGER, "job-id", struct.pack(">i", 1))
+        out += _a(ipp.TAG_NAME_WITH_LANGUAGE, "job-name", value)
+        out += _a(ipp.TAG_TEXT_WITH_LANGUAGE, "job-state-message", struct.pack(">H", 2) + b"en" + struct.pack(">H", 2) + b"ok")
+        out.append(ipp.TAG_END)
+        group = ipp.decode_response(bytes(out)).group(ipp.TAG_JOB)
+        self.assertEqual(group["job-name"], ["tmp2558164307051871301.pdf"])
+        self.assertEqual(group["job-state-message"], ["ok"])
+
+    def test_with_language_value_of_the_wrong_shape_is_kept_as_text(self) -> None:
+        self.assertEqual(ipp._decode_with_language(b"plain"), "plain")
+        self.assertEqual(ipp._decode_with_language(b""), "")
+
     def test_no_jobs(self) -> None:
         self.assertEqual(model.parse_jobs(ipp.decode_response(_jobs_response([])).groups_of(ipp.TAG_JOB)), ())
 
