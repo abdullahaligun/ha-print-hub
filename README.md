@@ -4,16 +4,18 @@ One Home Assistant integration for 2D (paper) network printers. Install it from 
 
 *Türkçe özet: 2B (kağıt) ağ yazıcıları için tek bir Home Assistant entegrasyonu. HACS'ten kur, yazıcıyı seç, IP (varsa kullanıcı adı ve şifre) gir, kullan. Ayrı add-on, MQTT ya da ikinci bir kurulum adımı yoktur.*
 
-> **Status: planning.** Nothing is released yet. This README describes the intended scope. The table at the bottom lists what has actually been verified.
+> **Status: early development, no release yet.** Setup and the sensors have been run on a real Home Assistant with a real printer. Printing, scanning and the virtual printer are written and unit-tested but have not been tried on a real printer yet. The table at the bottom lists exactly what has been verified.
 
 ## What it does
 
 ### 1. Sensors
 
-- Printer state, state reasons, alerts, uptime, firmware, ready paper.
-- Ink or toner levels, one sensor per tank or cartridge.
-- Print queue: job count, active job, last job.
-- Connection health: ping time, IPP response time, and whether the printer's web and print ports answer. Many printers keep answering ping while their print service is stuck; this makes that visible.
+- Printer state, state reasons, alerts, uptime, firmware, ready paper. Only warnings and critical alerts count as alerts and as a problem; harmless notices such as "genuine cartridge" do not.
+- Ink or toner levels, one sensor per tank or cartridge (colour names are translated).
+- Print queue: job count, active job, last job (the job name is shown, the user name is not read). The last-job sensor appears only if the printer keeps a list of finished jobs.
+- Connection health, kept apart from the printer's own answers so it keeps working when the print service hangs: whether the print port and the printer's web page can be reached, how long opening a connection takes, and how long the last IPP request took. Many printers keep answering ping while their print service is stuck; this makes that visible. (It measures TCP connection time, not ping, because ping needs extra privileges and does not show the problem.)
+- A page counter, only for printers that report one (many do not).
+- "Download diagnostics" on the printer page gives a report for issues. It is built from a list of safe fields: it holds no address, user name, password, key, destination name, folder, e-mail address, job name or location.
 
 ### 2. Print from Home Assistant
 
@@ -70,9 +72,9 @@ This table lists what has actually been verified, not what is expected to work.
 
 | Printer | Sensors | Print from HA | Scan from HA | Virtual printer | Notes |
 |---|---|---|---|---|---|
-| HP Smart Tank 580-590 series (product number 4A8D4A, firmware LWP1CN2510AR) | planned | planned | planned; the eSCL protocol was verified with a real scan (flatbed only, colour PDF at 150 dpi, about 7.5 s per page) | planned | Wi-Fi 2.4 GHz only, no Ethernet. Accepts JPEG, PCLm, URF and PWG-raster, not PDF. Its print service can hang while ping still works. |
+| HP Smart Tank 580-590 series (product number 4A8D4A, firmware LWP1CN2510AR) | verified in Home Assistant 2026.11.3: setup, state, queue, ink levels, alerts. Connection-health, job and diagnostics features: unit-tested, not yet run on the printer | not yet tried on the printer (unit-tested) | the eSCL protocol was verified with a real scan (flatbed only, colour PDF at 150 dpi, about 7.5 s per page); the Home Assistant service and the destinations are not yet tried | not yet tried (unit-tested) | Wi-Fi 2.4 GHz only, no Ethernet. Accepts JPEG, PCLm, URF and PWG-raster, not PDF. Its print service can hang while ping still works. |
 
-To add your printer, open an issue with the diagnostics output once it is available.
+To add your printer, open an issue and attach the file from "Download diagnostics" on the printer's page.
 
 ## Requirements
 
