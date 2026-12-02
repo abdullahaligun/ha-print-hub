@@ -49,11 +49,15 @@
       "ink_cyan": { "name": "Camgöbeği mürekkep" },
       "ink_magenta": { "name": "Macenta mürekkep" },
       "ink_yellow": { "name": "Sarı mürekkep" },
-      "ink_black": { "name": "Siyah mürekkep" }
+      "ink_black": { "name": "Siyah mürekkep" },
+      "ipp_connect_time": { "name": "Yazdırma portu bağlantı süresi" },
+      "ipp_response_time": { "name": "Yazıcı yanıt süresi" }
     },
     "binary_sensor": {
       "accepting_jobs": { "name": "İş kabul ediyor" },
-      "problem": { "name": "Sorun" }
+      "problem": { "name": "Sorun" },
+      "ipp_port": { "name": "Yazdırma portu erişilebilir" },
+      "web_port": { "name": "Web sayfası erişilebilir" }
     }
   },
   "options": {

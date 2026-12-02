@@ -7,6 +7,7 @@ module has no hard dependency on aiohttp and can be tested with a fake session.
 from __future__ import annotations
 
 import asyncio
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -90,6 +91,15 @@ class PrintHubClient:
         self._password = password
         self._timeout = timeout
         self._request_id = 0
+        self.last_response_ms: float | None = None  # duration of the last successful request
+
+    @property
+    def host(self) -> str:
+        return self._host
+
+    @property
+    def port(self) -> int:
+        return self._port
 
     @property
     def url(self) -> str:
@@ -116,6 +126,7 @@ class PrintHubClient:
             from aiohttp import BasicAuth  # imported late: only needed with credentials
 
             kwargs["auth"] = BasicAuth(self._username, self._password or "")
+        started = time.monotonic()
         try:
             async with asyncio.timeout(timeout or self._timeout):
                 async with self._session.post(self.url, **kwargs) as resp:
@@ -123,7 +134,9 @@ class PrintHubClient:
                         raise PrintHubAuthError(f"printer answered HTTP {resp.status}")
                     if resp.status != 200:
                         raise PrintHubResponseError(f"printer answered HTTP {resp.status}")
-                    return await resp.read()
+                    data = await resp.read()
+            self.last_response_ms = round((time.monotonic() - started) * 1000, 1)
+            return data
         except TimeoutError as err:
             raise PrintHubConnectionError("timed out") from err
         except (_ClientError, OSError) as err:

@@ -92,9 +92,9 @@ class TranslationTests(unittest.TestCase):
 
     def test_every_sensor_has_a_name(self) -> None:
         entity = _load(_PKG / "strings.json")["entity"]
-        for d in defs.SENSORS:
+        for d in (*defs.SENSORS, *defs.HEALTH_SENSORS):
             self.assertIn("name", entity["sensor"].get(d.key, {}), d.key)
-        for d in defs.BINARY_SENSORS:
+        for d in (*defs.BINARY_SENSORS, *defs.HEALTH_BINARY_SENSORS):
             self.assertIn("name", entity["binary_sensor"].get(d.key, {}), d.key)
 
     def test_ink_color_names_are_translated(self) -> None:

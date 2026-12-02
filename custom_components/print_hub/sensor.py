@@ -13,9 +13,9 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .coordinator import PrintHubCoordinator
-from .entity import PrintHubEntity
-from .sensor_defs import SENSORS, SensorDef, marker_color_key, marker_key, marker_name, marker_value
+from .coordinator import PrintHubCoordinator, PrintHubHealthCoordinator
+from .entity import PrintHubEntity, PrintHubHealthEntity
+from .sensor_defs import HEALTH_SENSORS, SENSORS, SensorDef, marker_color_key, marker_key, marker_name, marker_value
 
 
 def _description(d: SensorDef) -> SensorEntityDescription:
@@ -57,12 +57,28 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     _add_new()
     entry.async_on_unload(coordinator.async_add_listener(_add_new))
 
+    if coordinator.health is not None:
+        async_add_entities(PrintHubHealthSensor(coordinator.health, coordinator, d) for d in HEALTH_SENSORS)
+
 
 class PrintHubSensor(PrintHubEntity, SensorEntity):
     """A sensor described by a SensorDef."""
 
     def __init__(self, coordinator: PrintHubCoordinator, definition: SensorDef) -> None:
         super().__init__(coordinator, definition.key)
+        self._definition = definition
+        self.entity_description = _description(definition)
+
+    @property
+    def native_value(self):  # noqa: ANN201 - value type depends on the sensor
+        return self._definition.value(self.coordinator.data)
+
+
+class PrintHubHealthSensor(PrintHubHealthEntity, SensorEntity):
+    """A connection health reading (times in milliseconds)."""
+
+    def __init__(self, health: PrintHubHealthCoordinator, printer: PrintHubCoordinator, definition: SensorDef) -> None:
+        super().__init__(health, printer, definition.key)
         self._definition = definition
         self.entity_description = _description(definition)
 

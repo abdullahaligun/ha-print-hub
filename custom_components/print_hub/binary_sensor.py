@@ -12,9 +12,9 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .coordinator import PrintHubCoordinator
-from .entity import PrintHubEntity
-from .sensor_defs import BINARY_SENSORS, BinaryDef
+from .coordinator import PrintHubCoordinator, PrintHubHealthCoordinator
+from .entity import PrintHubEntity, PrintHubHealthEntity
+from .sensor_defs import BINARY_SENSORS, HEALTH_BINARY_SENSORS, BinaryDef
 
 
 def _description(d: BinaryDef) -> BinarySensorEntityDescription:
@@ -31,6 +31,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     """Create the binary sensors."""
     coordinator: PrintHubCoordinator = entry.runtime_data
     async_add_entities(PrintHubBinarySensor(coordinator, d) for d in BINARY_SENSORS)
+    if coordinator.health is not None:
+        async_add_entities(PrintHubHealthBinarySensor(coordinator.health, coordinator, d) for d in HEALTH_BINARY_SENSORS)
+
+
+class PrintHubHealthBinarySensor(PrintHubHealthEntity, BinarySensorEntity):
+    """Is a port of the printer reachable. Stays available when the print service hangs."""
+
+    def __init__(self, health: PrintHubHealthCoordinator, printer: PrintHubCoordinator, definition: BinaryDef) -> None:
+        super().__init__(health, printer, definition.key)
+        self._definition = definition
+        self.entity_description = _description(definition)
+
+    @property
+    def is_on(self) -> bool | None:
+        return self._definition.value(self.coordinator.data)
 
 
 class PrintHubBinarySensor(PrintHubEntity, BinarySensorEntity):

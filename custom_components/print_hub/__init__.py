@@ -23,7 +23,7 @@ from .const import (
     OPTION_VIRTUAL_PORT,
     VERSION,
 )
-from .coordinator import PrintHubCoordinator
+from .coordinator import PrintHubCoordinator, PrintHubHealthCoordinator
 from .services import async_register_services
 from .validation import build_client
 from .view import PrintHubPrintView
@@ -57,6 +57,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: PrintHubConfigEntry) -> 
     session = async_get_clientsession(hass, verify_ssl=entry.data.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL))
     coordinator = PrintHubCoordinator(hass, entry, build_client(session, dict(entry.data)))
     await coordinator.async_config_entry_first_refresh()
+    coordinator.health = PrintHubHealthCoordinator(hass, entry, coordinator.client)
+    await coordinator.health.async_refresh()  # never raises: a closed port is a normal reading
     entry.runtime_data = coordinator
     coordinator.started_options = dict(entry.options)
     await _async_start_virtual_printer(coordinator, entry)

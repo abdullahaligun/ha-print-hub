@@ -19,7 +19,7 @@ class SensorDef:
     """One sensor: a key, how to get its value, and display hints (as plain strings)."""
 
     key: str
-    value: Callable[[PrinterInfo], Any]
+    value: Callable[[Any], Any]  # takes a PrinterInfo, or a Health reading for the health sensors
     unit: str | None = None
     device_class: str | None = None
     state_class: str | None = None
@@ -34,7 +34,7 @@ class BinaryDef:
     """One binary sensor."""
 
     key: str
-    value: Callable[[PrinterInfo], bool | None]
+    value: Callable[[Any], bool | None]
     device_class: str | None = None
     category: str | None = None
     icon: str | None = None
@@ -80,6 +80,35 @@ SENSORS: tuple[SensorDef, ...] = (
 BINARY_SENSORS: tuple[BinaryDef, ...] = (
     BinaryDef("accepting_jobs", lambda i: i.accepting_jobs, icon="mdi:tray-arrow-down"),
     BinaryDef("problem", lambda i: i.has_problem, device_class="problem"),
+)
+
+
+# Connection health. These read a Health reading, not a PrinterInfo, and stay
+# available when the printer's print service does not answer.
+HEALTH_SENSORS: tuple[SensorDef, ...] = (
+    SensorDef(
+        "ipp_connect_time",
+        lambda h: h.ipp_connect_ms,
+        unit="ms",
+        device_class="duration",
+        state_class="measurement",
+        category="diagnostic",
+        icon="mdi:timer-outline",
+    ),
+    SensorDef(
+        "ipp_response_time",
+        lambda h: h.ipp_response_ms,
+        unit="ms",
+        device_class="duration",
+        state_class="measurement",
+        category="diagnostic",
+        icon="mdi:timer-sand",
+    ),
+)
+
+HEALTH_BINARY_SENSORS: tuple[BinaryDef, ...] = (
+    BinaryDef("ipp_port", lambda h: h.ipp_port_open, device_class="connectivity", category="diagnostic", icon="mdi:printer-check"),
+    BinaryDef("web_port", lambda h: h.web_port_open, device_class="connectivity", category="diagnostic", icon="mdi:web"),
 )
 
 
