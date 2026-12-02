@@ -82,8 +82,56 @@ def _last_job(info: PrinterInfo) -> str | None:
     return info.last_job.state if info.last_job else None
 
 
+PROBLEM_CAUSES = ("none", "paper_empty", "paper_jam", "ink_empty", "ink_low", "cover_open", "offline", "other")
+
+# Matched in order against the printer's problem texts with everything but letters and digits removed,
+# so "media-empty-warning", "trayEmpty" and "Tray Empty" all look the same.
+_CAUSE_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("paper_jam", ("jam",)),
+    ("paper_empty", ("trayempty", "mediaempty", "medianeeded", "outofpaper", "nopaper")),
+    ("ink_empty", ("supplyempty", "tonerempty", "inkempty", "outofink", "outoftoner")),
+    ("ink_low", ("supplylow", "tonerlow", "inklow", "lowink", "lowtoner")),
+    ("cover_open", ("dooropen", "coveropen")),
+    ("offline", ("offline", "shutdown")),
+)
+
+
+def problem_texts(info: PrinterInfo) -> tuple[str, ...]:
+    """What the printer itself says is wrong: its alerts and the warning or error state reasons."""
+    reasons = tuple(
+        r for r in info.state_reasons if r.endswith(("-error", "-warning")) and not r.startswith("none")
+    )
+    return (*info.alerts, *reasons)
+
+
+def problem_cause(info: PrinterInfo) -> str:
+    """One of PROBLEM_CAUSES: "none" without a problem, "other" when the text is not a known one."""
+    texts = problem_texts(info)
+    if not texts:
+        return "none"
+    for cause, patterns in _CAUSE_PATTERNS:
+        for text in texts:
+            squashed = re.sub(r"[^a-z0-9]", "", text.lower())
+            if any(p in squashed for p in patterns):
+                return cause
+    return "other"
+
+
+def _problem_attributes(info: PrinterInfo) -> dict[str, Any]:
+    texts = problem_texts(info)
+    return {"details": [t[:255] for t in texts]} if texts else {}
+
+
 SENSORS: tuple[SensorDef, ...] = (
     SensorDef("state", _state, device_class="enum", options=STATES, icon="mdi:printer"),
+    SensorDef(
+        "problem_cause",
+        problem_cause,
+        device_class="enum",
+        options=PROBLEM_CAUSES,
+        icon="mdi:alert-circle-outline",
+        attributes=_problem_attributes,
+    ),
     SensorDef("state_reasons", _reasons, category="diagnostic", icon="mdi:information-outline"),
     SensorDef("state_message", _message, category="diagnostic", icon="mdi:message-text-outline"),
     SensorDef("queued_jobs", lambda i: i.queued_jobs, state_class="measurement", icon="mdi:format-list-numbered"),
