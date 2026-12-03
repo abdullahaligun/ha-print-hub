@@ -81,11 +81,13 @@ class InvalidTests(unittest.TestCase):
             self.assertEqual(errors, {"virtual_bind": expected}, bind)
 
     def test_port(self) -> None:
-        for port in (0, 80, 1023, 65536, -1, "abc", None, "1.5"):
+        for port in (0, 80, 630, 632, 1023, 65536, -1, "abc", None, "1.5"):
             _, errors = vs.prepare_virtual({**GOOD, "virtual_port": port})
             self.assertEqual(errors, {"virtual_port": "invalid_virtual_port"}, port)
         _, errors = vs.prepare_virtual({**GOOD, "virtual_port": "9100"})
         self.assertEqual(errors, {})
+        values, errors = vs.prepare_virtual({**GOOD, "virtual_port": 631})  # the standard IPP port is allowed
+        self.assertEqual((errors, values["virtual_port"]), ({}, 631))
 
     def test_every_error_is_reported_at_once(self) -> None:
         _, errors = vs.prepare_virtual({"virtual_enabled": True, "virtual_bind": "", "virtual_port": 1, "virtual_networks": ""})

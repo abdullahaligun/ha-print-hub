@@ -20,6 +20,7 @@ from .const import (
 )
 
 MIN_PORT = 1024
+IPP_PORT = 631  # the standard IPP port; phones add a printer by address only and always use it
 MAX_NETWORKS = 16
 
 VIRTUAL_DEFAULTS: dict[str, Any] = {
@@ -52,6 +53,10 @@ def check_network(text: str) -> str | None:
     return None
 
 
+def _port_ok(port: int) -> bool:
+    return port == IPP_PORT or MIN_PORT <= port <= 65535
+
+
 def prepare_virtual(submitted: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
     """Check the form. Returns (values to save, errors by field)."""
     enabled = bool(submitted.get(OPTION_VIRTUAL_ENABLED, False))
@@ -73,7 +78,7 @@ def prepare_virtual(submitted: dict[str, Any]) -> tuple[dict[str, Any], dict[str
                 errors[OPTION_VIRTUAL_BIND] = "invalid_address"
         except ValueError:
             errors[OPTION_VIRTUAL_BIND] = "bind_required" if not bind else "invalid_address"
-        if not MIN_PORT <= port <= 65535:
+        if not _port_ok(port):
             errors[OPTION_VIRTUAL_PORT] = "invalid_virtual_port"
         if not networks:
             errors[OPTION_VIRTUAL_NETWORKS] = "networks_required"
@@ -89,7 +94,7 @@ def prepare_virtual(submitted: dict[str, Any]) -> tuple[dict[str, Any], dict[str
     values = {
         OPTION_VIRTUAL_ENABLED: enabled,
         OPTION_VIRTUAL_BIND: bind,
-        OPTION_VIRTUAL_PORT: port if MIN_PORT <= port <= 65535 else DEFAULT_VIRTUAL_PORT,
+        OPTION_VIRTUAL_PORT: port if _port_ok(port) else DEFAULT_VIRTUAL_PORT,
         OPTION_VIRTUAL_NETWORKS: ", ".join(networks),
     }
     return values, errors
