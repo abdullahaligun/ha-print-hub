@@ -3,7 +3,7 @@
   "name": "HA Print Hub",
   "codeowners": ["@abdullahaligun"],
   "config_flow": true,
-  "dependencies": ["frontend", "http"],
+  "dependencies": ["frontend", "http", "zeroconf"],
   "documentation": "https://github.com/abdullahaligun/ha-print-hub",
   "integration_type": "device",
   "iot_class": "local_polling",

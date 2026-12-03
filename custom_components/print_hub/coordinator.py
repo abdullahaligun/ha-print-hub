@@ -38,6 +38,7 @@ class PrintHubCoordinator(DataUpdateCoordinator[PrinterInfo]):
         self._jobs = JobTracker(client)
         self.health: PrintHubHealthCoordinator | None = None  # set up next to this coordinator
         self.virtual_server = None  # the virtual printer's server, when it is switched on and running
+        self.virtual_advert = None  # (zeroconf, service info) while the mDNS announcement is registered
         self.started_options: dict = {}  # the options this entry was set up with, to spot a change that needs a restart
 
     async def _async_update_data(self) -> PrinterInfo:

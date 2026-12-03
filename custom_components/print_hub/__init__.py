@@ -85,6 +85,32 @@ async def _async_start_virtual_printer(coordinator: PrintHubCoordinator, entry: 
         )
         return
     coordinator.virtual_server = server
+    await _async_announce(coordinator, entry)
+
+
+async def _async_announce(coordinator: PrintHubCoordinator, entry: PrintHubConfigEntry) -> None:
+    """Announce the virtual printer over mDNS so phones find it without typing an address. Never fatal."""
+    try:
+        from zeroconf.asyncio import AsyncServiceInfo
+
+        from homeassistant.components import zeroconf as ha_zeroconf
+
+        from .virtual_advert import advert
+        from .virtual_setup import VIRTUAL_PATH
+
+        args = advert(
+            entry.title,
+            str(entry.options.get(OPTION_VIRTUAL_BIND)),
+            int(entry.options.get(OPTION_VIRTUAL_PORT)),
+            VIRTUAL_PATH,
+            entry.entry_id,
+        )
+        info = AsyncServiceInfo(**args)
+        zc = await ha_zeroconf.async_get_async_instance(coordinator.hass)
+        await zc.async_register_service(info, allow_name_change=True)
+        coordinator.virtual_advert = (zc, info)
+    except Exception as err:  # noqa: BLE001 - announcing is a convenience; printing by address still works
+        _LOGGER.warning("The virtual printer could not be announced over mDNS (%s); add it by address instead", type(err).__name__)
 
 
 async def _async_options_updated(hass: HomeAssistant, entry: PrintHubConfigEntry) -> None:
@@ -95,6 +121,14 @@ async def _async_options_updated(hass: HomeAssistant, entry: PrintHubConfigEntry
 
 async def async_unload_entry(hass: HomeAssistant, entry: PrintHubConfigEntry) -> bool:
     """Unload a config entry."""
+    announced = getattr(entry.runtime_data, "virtual_advert", None)
+    if announced is not None:
+        zc, info = announced
+        entry.runtime_data.virtual_advert = None
+        try:
+            await zc.async_unregister_service(info)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Could not withdraw the mDNS announcement (%s)", type(err).__name__)
     server = entry.runtime_data.virtual_server
     if server is not None:
         await server.stop()

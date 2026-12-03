@@ -44,7 +44,8 @@ The physical printer can stay in its own network segment (for example an IoT net
 - Per-network allow list for who may print (private networks only; clients outside it get no answer).
 - Forwards printing and reading operations only; operations that make the printer fetch a URL are refused.
 - The real printer's address and the printer's own ports never reach the other network.
-- **Experimental, off by default.** Phones and computers add it by address (`ipp://address:port/ipp/print`). Not done yet: AirPrint / mDNS advertisement, TLS, and a queue that retries while the printer is asleep. See [docs/virtual-printer.md](docs/virtual-printer.md).
+- Announced over mDNS (`_ipp._tcp`) with only its own address, port and name, so Android and other IPP clients can find it in their printer list. Port 631 (the standard IPP port) is allowed, because phones that add a printer by address only always use it.
+- **Experimental, off by default.** Phones and computers can also add it by address (`ipp://address:port/ipp/print`). Not done yet: AirPrint-specific details, TLS, and a queue that retries while the printer is asleep. See [docs/virtual-printer.md](docs/virtual-printer.md).
 
 ## Dashboard card
 
