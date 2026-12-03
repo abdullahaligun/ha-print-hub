@@ -66,6 +66,23 @@ class MapperTests(unittest.TestCase):
             self.assertEqual(m(text), text, text)
 
 
+class AnswerToClientTests(unittest.TestCase):
+    def test_uris_without_a_port_are_hidden_too(self) -> None:
+        """Printers often write their own address without the port: ipp://host/ipp/print."""
+        convert = rw.answer_to_client(REAL, "/ipp/print", VIRTUAL, "/ipp/print")
+        host = REAL.split(":")[0]
+        raw = bytearray(struct.pack(">BBHI", 2, 0, 0, 1))
+        raw.append(ipp.TAG_PRINTER)
+        raw += a(ipp.TAG_URI, "printer-uri-supported", f"ipp://{host}/ipp/print".encode())
+        raw += a(ipp.TAG_URI, "", f"ipps://{host}:443/ipp/print".encode())
+        raw += a(ipp.TAG_URI, "printer-more-info", f"http://{host}/".encode())
+        raw.append(ipp.TAG_END)
+        out = convert(bytes(raw))
+        self.assertNotIn(host.encode(), out)
+        printer = ipp.decode_response(out).group(ipp.TAG_PRINTER)
+        self.assertEqual(printer["printer-uri-supported"], [f"ipp://{VIRTUAL}/ipp/print", f"ipp://{VIRTUAL}/ipp/print"])
+
+
 class RewriteTests(unittest.TestCase):
     def test_identity_mapper_changes_nothing(self) -> None:
         for message in (request(f"ipp://{REAL}/ipp/print", b"DOC"), answer()):

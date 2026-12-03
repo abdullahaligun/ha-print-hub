@@ -86,6 +86,14 @@ def request_to_printer(real_uri: str) -> Callable[[bytes], bytes]:
     return convert
 
 
+def _host_of(authority: str) -> str:
+    """The lower-cased host of a host[:port] text (an IPv6 address is in square brackets)."""
+    authority = authority.rsplit("@", 1)[-1].lower()
+    if authority.startswith("["):
+        return authority[1:].partition("]")[0]
+    return authority.partition(":")[0]
+
+
 def answer_to_client(real_authority: str, real_path: str, virtual_authority: str, virtual_path: str) -> Callable[[bytes], bytes]:
     """Prepare the printer's answer for a client: no trace of the real address.
 
@@ -94,13 +102,16 @@ def answer_to_client(real_authority: str, real_path: str, virtual_authority: str
     """
     real_path = "/" + real_path.strip("/")
     virtual_path = "/" + virtual_path.strip("/")
+    real_host = _host_of(real_authority)
 
     def mapper(uri: str) -> str:
         scheme, sep, rest = uri.partition("://")
         if not sep:
             return uri
         authority, slash, path = rest.partition("/")
-        if authority.lower() != real_authority.lower():
+        # Compare the host only: a printer often writes its own address without the port
+        # (ipp://host/ipp/print), and any URI that names the real host would show the real address.
+        if _host_of(authority) != real_host:
             return uri
         full_path = (slash + path) if slash else ""
         if full_path.rstrip("/") == real_path:
