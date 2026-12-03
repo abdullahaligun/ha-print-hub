@@ -56,7 +56,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: PrintHubConfigEntry) -> 
     """Set up a printer from a config entry."""
     session = async_get_clientsession(hass, verify_ssl=entry.data.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL))
     coordinator = PrintHubCoordinator(hass, entry, build_client(session, dict(entry.data)))
-    await coordinator.async_config_entry_first_refresh()
+    # An unreachable printer must not stop the setup: the entities start as unavailable and recover on a later poll,
+    # and the virtual printer and the options listener still come up. (Credentials are still checked in the config flow.)
+    await coordinator.async_refresh()
     coordinator.health = PrintHubHealthCoordinator(hass, entry, coordinator.client)
     await coordinator.health.async_refresh()  # never raises: a closed port is a normal reading
     entry.runtime_data = coordinator
